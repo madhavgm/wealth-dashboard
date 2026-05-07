@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Wealth Management Dashboard | 17 Charts + Necessity + Lena-Dena (Multi-Currency)</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
+        :root {
+            --bg: #f4f7fc;
+            --card-bg: white;
+            --text: #1a2c3e;
+            --border: #eef2f8;
+            --primary: #1F5E3A;
+            --primary-dark: #0f4429;
+            --danger: #c23d3d;
+            --success: #1F5E3A;
+            --warning-bg: #fff3e0;
+            --shadow: 0 8px 20px rgba(0,0,0,0.02);
+            --savings-bg: #eef5ed;
+            --savings-label: #2c6e49;
+            --savings-value: #1a3e2c;
+            --kpi-card-bg: white;
+            --chart-card-bg: white;
+            --budget-item-bg: white;
+            --health-bg: white;
+            --filter-bar-bg: white;
+            --exchange-panel-bg: white;
+            --table-header-bg: #f8fafc;
+            --ledger-bg: white;
+        }
+        body.dark {
+            --bg: #121826;
+            --card-bg: #1e2a36;
+            --text: #eef2fc;
+            --border: #2d3e4e;
+            --primary: #3b9b62;
+            --primary-dark: #2c7a4b;
+            --warning-bg: #2a2a1c;
+            --savings-bg: #1f3a2c;
+            --savings-label: #7cca9f;
+            --savings-value: #c8f0da;
+            --kpi-card-bg: #1e2a36;
+            --chart-card-bg: #1e2a36;
+            --budget-item-bg: #1e2a36;
+            --health-bg: #1e2a36;
+            --filter-bar-bg: #1e2a36;
+            --exchange-panel-bg: #1e2a36;
+            --table-header-bg: #253544;
+            --ledger-bg: #1e2a36;
+        }
+        body { background: var(--bg); padding: 24px 20px; color: var(--text); transition: all 0.2s ease; }
+        .dashboard-container { max-width: 1600px; margin: 0 auto; }
+        .header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; margin-bottom: 28px; gap: 15px; }
+        .title-section h1 { font-size: 1.9rem; font-weight: 800; background: linear-gradient(135deg, var(--primary), #2C7A4B); background-clip: text; -webkit-background-clip: text; color: transparent; letter-spacing: -0.3px; }
+        .title-section p { color: #5a6e7c; font-size: 0.85rem; margin-top: 6px; }
+        .action-buttons { display: flex; gap: 12px; flex-wrap: wrap; justify-content: flex-end; }
+        .btn-primary { background: var(--primary); border: none; padding: 10px 20px; border-radius: 40px; color: white; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; transition: 0.2s; box-shadow: 0 1px 2px rgba(0,0,0,0.05); }
+        .btn-primary:hover { background: var(--primary-dark); transform: translateY(-2px); }
+        .btn-outline { background: var(--card-bg); border: 1px solid #cbd5e1; padding: 10px 18px; border-radius: 40px; font-weight: 500; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; color: var(--text); transition: 0.2s; }
+        .btn-outline:hover { background: #eef2f6; }
+        .btn-danger-light { background: #fff0f0; border: 1px solid #f3bfbf; color: #b91c1c; }
+        .dark .btn-danger-light { background: #3a1e1e; border-color: #a55; color: #ffaaaa; }
+        .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 16px; margin-bottom: 28px; }
+        .kpi-card { background: var(--kpi-card-bg); border-radius: 28px; padding: 16px; border: 1px solid var(--border); box-shadow: var(--shadow); }
+        .kpi-card h4 { font-size: 0.7rem; text-transform: uppercase; font-weight: 700; color: #5f7f9a; letter-spacing: 0.5px; margin-bottom: 10px; }
+        .kpi-value { font-size: 1.45rem; font-weight: 800; color: var(--text); }
+        .kpi-sub { font-size: 0.7rem; color: #6c879c; margin-top: 6px; }
+        .filter-bar, .exchange-rate-panel, .chart-card, .monthly-section, .subcategory-chart, .transactions-section, .personal-ledger-section { background: var(--chart-card-bg); border-radius: 28px; padding: 20px; margin-bottom: 28px; border: 1px solid var(--border); box-shadow: var(--shadow); }
+        .exchange-rate-panel { background: var(--exchange-panel-bg); display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+        .exchange-rate-panel label { font-weight: 600; font-size: 0.75rem; color: var(--primary); }
+        .exchange-rate-panel input { width: 85px; padding: 8px; border-radius: 20px; border: 1px solid var(--border); background: var(--card-bg); color: var(--text); }
+        .filter-bar { background: var(--filter-bar-bg); display: flex; flex-wrap: wrap; align-items: flex-end; gap: 18px; }
+        .filter-group { display: flex; flex-direction: column; gap: 6px; min-width: 140px; }
+        .filter-group label { font-size: 0.7rem; font-weight: 700; color: #3f627c; }
+        .filter-group input, .filter-group select { padding: 8px 12px; border-radius: 20px; border: 1px solid #dce3ec; background: var(--card-bg); font-size: 0.85rem; color: var(--text); }
+        .middle-grid, .charts-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; margin-bottom: 32px; }
+        .middle-grid .chart-card, .charts-grid .chart-card { margin-bottom: 0; padding: 16px; }
+        canvas { max-height: 200px; width: 100%; }
+        .monthly-section, .subcategory-chart { margin-bottom: 28px; }
+        @media (max-width: 1300px) { .middle-grid, .charts-grid { grid-template-columns: repeat(3, 1fr); } }
+        @media (max-width: 900px) { .middle-grid, .charts-grid { grid-template-columns: repeat(2, 1fr); } }
+        @media (max-width: 600px) { .middle-grid, .charts-grid { grid-template-columns: 1fr; } }
+        .savings-insight { background: var(--savings-bg); border-radius: 28px; padding: 20px 24px; margin-bottom: 28px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 18px; border-left: 6px solid var(--primary); }
+        .savings-item { flex: 1; min-width: 150px; }
+        .savings-item .label { font-size: 0.7rem; text-transform: uppercase; font-weight: 700; color: var(--savings-label); letter-spacing: 0.5px; }
+        .savings-item .value { font-size: 1.4rem; font-weight: 800; color: var(--savings-value); }
+        .budget-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px,1fr)); gap: 16px; margin: 15px 0; }
+        .budget-item { background: var(--budget-item-bg); border-radius: 24px; padding: 14px; border: 1px solid var(--border); }
+        .budget-bar { height: 8px; background: #e0e7ed; border-radius: 10px; overflow: hidden; margin: 10px 0; }
+        .budget-fill { height: 100%; background: var(--primary); width: 0%; border-radius: 10px; }
+        .budget-over { background: var(--danger); }
+        .health-score { background: var(--health-bg); text-align: center; font-size: 1.8rem; font-weight: 800; padding: 12px; border-radius: 40px; margin-bottom: 20px; border: 1px solid var(--border); }
+        .transactions-table { width: 100%; border-collapse: collapse; font-size: 0.7rem; }
+        .transactions-table th, .transactions-table td { padding: 6px 4px; text-align: left; border-bottom: 1px solid var(--border); vertical-align: middle; }
+        .transactions-table th { background: var(--table-header-bg); font-weight: 700; font-size: 0.65rem; }
+        .badge-income { background: #e2f3e4; color: #1a6e3f; padding: 2px 6px; border-radius: 50px; font-size: 0.65rem; font-weight: 600; display: inline-block; }
+        .badge-expense { background: #ffe8e8; color: #bc3f2e; padding: 2px 6px; border-radius: 50px; font-size: 0.65rem; font-weight: 600; }
+        .action-icons i { margin: 0 2px; cursor: pointer; font-size: 0.75rem; }
+        .ledger-table { width: 100%; border-collapse: collapse; font-size: 0.75rem; }
+        .ledger-table th, .ledger-table td { padding: 10px 6px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+        .badge-pending { background: #fff0c0; color: #b45f06; padding: 4px 10px; border-radius: 50px; font-size: 0.7rem; display: inline-block; }
+        .badge-completed { background: #c8e6d9; color: #1e5e3a; padding: 4px 10px; border-radius: 50px; font-size: 0.7rem; }
+        .ledger-currency-small { font-size: 0.65rem; color: #5f7f9a; }
+        .modal { display: none; position: fixed; top:0; left:0; width:100%; height:100%; background: rgba(0,0,0,0.6); backdrop-filter: blur(5px); justify-content: center; align-items: center; z-index: 1000; }
+        .modal-content { background: var(--card-bg); max-width: 850px; width: 90%; border-radius: 36px; padding: 28px; max-height: 85vh; overflow-y: auto; color: var(--text); }
+        .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+        .full-width { grid-column: span 2; }
+        .form-field input, .form-field select, .form-field textarea { width: 100%; padding: 12px 14px; border-radius: 24px; border: 1px solid #cfdfed; background: var(--card-bg); color: var(--text); }
+        .modal-buttons { display: flex; justify-content: flex-end; gap: 14px; margin-top: 28px; }
+        footer { margin-top: 35px; text-align: center; font-size: 0.7rem; color: #7c95ab; border-top: 1px solid var(--border); padding-top: 20px; }
+        .reset-filter { background: none; border: 1px solid #cbd5e1; padding: 8px 16px; border-radius: 30px; margin-left: 5px; cursor: pointer; }
+        @media (max-width: 700px) { .form-grid { grid-template-columns: 1fr; } .full-width { grid-column: span 1; } .kpi-value { font-size: 1.2rem; } }
+        .century-badge { background: var(--primary); color: white; border-radius: 60px; padding: 4px 12px; font-size: 0.7rem; font-weight: 600; margin-left: 10px; vertical-align: middle; }
+        .color-customizer-btn { position: fixed; bottom: 25px; right: 25px; background: var(--primary); color: white; width: 55px; height: 55px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 26px; box-shadow: 0 6px 14px rgba(0,0,0,0.2); cursor: pointer; z-index: 999; transition: 0.2s; border: none; }
+        .color-customizer-btn:hover { transform: scale(1.05); background: var(--primary-dark); }
+        .customizer-panel { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 90%; max-width: 700px; max-height: 85vh; background: var(--card-bg); border-radius: 36px; padding: 25px; z-index: 2000; overflow-y: auto; display: none; flex-direction: column; gap: 20px; border: 1px solid var(--border); }
+        .customizer-panel.show { display: flex; }
+        .customizer-header { display: flex; justify-content: space-between; align-items: center; font-weight: 800; font-size: 1.4rem; border-bottom: 1px solid var(--border); padding-bottom: 12px; }
+        .color-group { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px,1fr)); gap: 16px; }
+        .color-item { display: flex; flex-direction: column; gap: 6px; background: var(--bg); padding: 12px; border-radius: 24px; }
+        .color-item label { font-size: 0.75rem; font-weight: 700; text-transform: uppercase; }
+        .color-item input { width: 100%; height: 40px; border-radius: 16px; border: 1px solid var(--border); cursor: pointer; background: var(--card-bg); }
+        .mode-switch { display: flex; gap: 12px; margin-bottom: 12px; }
+        .mode-btn { background: var(--card-bg); border: 1px solid var(--border); padding: 8px 20px; border-radius: 40px; cursor: pointer; font-weight: 600; color: var(--text); }
+        .mode-btn.active { background: var(--primary); color: white; border-color: var(--primary); }
+        .reset-colors { background: #e0e7ed; border: none; padding: 10px 20px; border-radius: 40px; font-weight: 600; cursor: pointer; margin-top: 10px; }
+        .close-customizer { background: none; border: none; font-size: 28px; cursor: pointer; color: var(--text); }
+        .ledger-form-row { display: flex; flex-wrap: wrap; gap: 15px; align-items: flex-end; margin-bottom: 20px; background: var(--bg); padding: 15px; border-radius: 32px; }
+        .ledger-form-row .field { flex: 1; min-width: 120px; }
+        .ledger-form-row label { font-size: 0.7rem; font-weight: 700; display: block; margin-bottom: 4px; }
+        .ledger-form-row input, .ledger-form-row select { width: 100%; padding: 8px 12px; border-radius: 24px; border: 1px solid var(--border); background: var(--card-bg); color: var(--text); }
+        .ledger-npr-preview { font-size: 0.7rem; margin-top: 4px; color: var(--primary); font-weight: 500; }
+.action-buttons {
+            margin-left: auto !important;
+        }
+    </style>
+</head>
+<body>
+<div class="dashboard-container">
+    <div class="header">
+        <div class="title-section">
+            <h1><i class="fas fa-chart-pie"></i> Wealth Management Dashboard <span class="century-badge">17 CHARTS + LEN‑DEN (Multi‑Currency)</span></h1>
+            
+        </div>
+        <div class="action-buttons">
+            <button id="darkModeToggle" class="btn-outline"><i class="fas fa-moon"></i> Dark Mode</button>
+            <button id="addTransactionBtn" class="btn-primary"><i class="fas fa-plus-circle"></i> Add Transaction</button>
+            <button id="exportCSVBtn" class="btn-outline"><i class="fas fa-download"></i> Export CSV</button>
+            <button id="deleteAllBtn" class="btn-outline btn-danger-light"><i class="fas fa-trash-alt"></i> Delete All</button>
+        </div>
+    </div>
+
+    <!-- KPI Grid -->
+    <div class="kpi-grid" id="kpiGrid">
+        <div class="kpi-card"><h4>💰 Total Income</h4><div class="kpi-value" id="totalIncomeValue">रु 0</div></div>
+        <div class="kpi-card"><h4>🏠 Expenses</h4><div class="kpi-value" id="livingExpenses">रु 0</div></div>
+        <div class="kpi-card"><h4>🚗 Transport</h4><div class="kpi-value" id="transportAmount">रु 0</div></div>
+        <div class="kpi-card"><h4>🍽️ Dining</h4><div class="kpi-value" id="diningAmount">रु 0</div></div>
+        <div class="kpi-card"><h4>🤝 Charity</h4><div class="kpi-value" id="charityAmount">रु 0</div></div>
+        <div class="kpi-card"><h4>🏥 Medical</h4><div class="kpi-value" id="medicalAmount">रु 0</div></div>
+        <div class="kpi-card"><h4>👨‍👩‍👧 Family</h4><div class="kpi-value" id="familyAmount">रु 0</div></div>
+        <div class="kpi-card"><h4>✈️ Travel</h4><div class="kpi-value" id="travelAmount">रु 0</div></div>
+        <div class="kpi-card"><h4>🏦 Loan</h4><div class="kpi-value" id="loanAmount">रु 0</div></div>
+        <div class="kpi-card"><h4>🏦 Asset</h4><div class="kpi-value" id="assetAmount">रु 0</div></div>
+        <div class="kpi-card"><h4>📦 Business</h4><div class="kpi-value" id="businessAmount">रु 0</div></div>
+        <div class="kpi-card"><h4>⚠️ Emergency</h4><div class="kpi-value" id="emergencyAmount">रु 0</div></div>
+        <div class="kpi-card"><h4>📄 Bills</h4><div class="kpi-value" id="billsAmount">रु 0</div></div>
+        <div class="kpi-card"><h4>🔄 Misc</h4><div class="kpi-value" id="miscAmount">रु 0</div></div>
+        <div class="kpi-card"><h4>✅ Necessity Spend</h4><div class="kpi-value" id="necessitySpend">रु 0</div></div>
+        <div class="kpi-card"><h4>⚡ Less Necessity Spend</h4><div class="kpi-value" id="lessNecessitySpend">रु 0</div></div>
+    </div>
+
+    <div class="savings-insight" id="savingsRulePanel">
+        <div class="savings-item"><div class="label">🎯 SAVINGS TARGET</div><div class="value" id="targetSavings">रु 0</div><input type="number" id="customTargetPercent" value="60" step="1" style="width:80px; margin-top:6px; border-radius:30px; padding:5px;"> % of income</div>
+        <div class="savings-item"><div class="label">💰 ACTUAL SAVINGS</div><div class="value" id="actualSavings">रु 0</div></div>
+        <div class="savings-item"><div class="label">📊 AVAILABLE AFTER GOAL</div><div class="value" id="availableBalance">रु 0</div></div>
+        <div class="savings-item savings-progress" id="savingsStatus">⚖️ Status</div>
+    </div>
+
+    <div class="chart-card">
+        <h3><i class="fas fa-chart-line"></i> Category Budgets (Monthly limits)</h3>
+        <div id="budgetContainer" class="budget-grid"></div>
+    </div>
+
+    <div class="exchange-rate-panel">
+        <label><i class="fas fa-exchange-alt"></i> 1 AED → NPR</label><input type="number" id="rateAED" value="41.20" step="0.01">
+        <label>USD</label><input type="number" id="rateUSD" value="133.00" step="0.01">
+        <label>EUR</label><input type="number" id="rateEUR" value="145.00" step="0.01">
+        <label>GBP</label><input type="number" id="rateGBP" value="170.00" step="0.01">
+        <label>INR</label><input type="number" id="rateINR" value="1.60" step="0.01">
+        <label>Other</label><input type="number" id="rateOther" value="1.00" step="0.01">
+    </div>
+
+    <div class="filter-bar">
+        <div class="filter-group"><label>📅 From</label><input type="date" id="filterDateFrom"></div>
+        <div class="filter-group"><label>📅 To</label><input type="date" id="filterDateTo"></div>
+        <div class="filter-group"><label>💰 Type</label><select id="filterType"><option value="">All</option><option value="Income">Income</option><option value="Expense">Expense</option></select></div>
+        <div class="filter-group"><label>📂 Category</label><input type="text" id="filterCategory" placeholder="e.g., FOOD"></div>
+        <div class="filter-group"><label>💳 Mode</label><select id="filterPaymentMode"><option value="">All</option><option value="Credit">Credit</option><option value="Debit">Debit</option></select></div>
+        <div class="filter-group"><label>🏷️ Account</label><select id="filterAccount"><option value="">All</option><option value="Necessity">Necessity</option><option value="Less necessity">Less necessity</option></select></div>
+        <div class="filter-actions"><button id="applyFilterBtn" class="btn-primary"><i class="fas fa-filter"></i> Apply</button><button id="clearFilterBtn" class="reset-filter">Clear</button></div>
+    </div>
+
+    <div class="health-score" id="healthScore">📈 Financial Health Score: --</div>
+
+    <div class="middle-grid">
+        <div class="chart-card"><h3><i class="fas fa-credit-card"></i> Spend by Payment Mode</h3><canvas id="spendByAccountChart"></canvas></div>
+        <div class="chart-card"><h3><i class="fas fa-chart-pie"></i> Income vs Expense</h3><canvas id="incomeExpensePieChart"></canvas></div>
+    </div>
+    <div class="monthly-section"><h3><i class="fas fa-chart-line"></i> Monthly Net Income vs Expenses</h3><canvas id="monthlyNetChart"></canvas></div>
+    <div class="monthly-section"><h3><i class="fas fa-piggy-bank"></i> Monthly Savings vs Target</h3><canvas id="monthlySavingsChart"></canvas></div>
+    <div class="subcategory-chart"><h3><i class="fas fa-chart-bar"></i> Top Expense Sub‑Categories</h3><canvas id="expenseSubcategoryChart"></canvas></div>
+
+    <div class="charts-grid">
+        <div class="chart-card"><h3><i class="fas fa-layer-group"></i> Spending by Account Type</h3><canvas id="necessityPieChart"></canvas></div>
+        <div class="chart-card"><h3><i class="fas fa-chart-line"></i> Monthly Necessity vs Less Necessity</h3><canvas id="monthlyNecessityTrendChart"></canvas></div>
+        <div class="chart-card"><h3><i class="fas fa-chart-simple"></i> Top Necessity Categories</h3><canvas id="topNecessityCatChart"></canvas></div>
+        <div class="chart-card"><h3><i class="fas fa-chart-simple"></i> Top Less Necessity Categories</h3><canvas id="topLessNecessityCatChart"></canvas></div>
+        <div class="chart-card"><h3><i class="fas fa-chart-line"></i> Cumulative Net Worth (Rolling)</h3><canvas id="cumulativeNetWorthChart"></canvas></div>
+    </div>
+
+    <div class="charts-grid">
+        <div class="chart-card"><h3><i class="fas fa-chart-pie"></i> Income by Category</h3><canvas id="incomeByCategoryChart"></canvas></div>
+        <div class="chart-card"><h3><i class="fas fa-chart-pie"></i> Expense by Category</h3><canvas id="expenseByCategoryChart"></canvas></div>
+        <div class="chart-card"><h3><i class="fas fa-chart-line"></i> Monthly Net Income (Line)</h3><canvas id="monthlyNetIncomeLineChart"></canvas></div>
+        <div class="chart-card"><h3><i class="fas fa-chart-bar"></i> Top Income Sources (Sub-Category)</h3><canvas id="topIncomeSubChart"></canvas></div>
+        <div class="chart-card"><h3><i class="fas fa-chart-line"></i> Savings Rate Over Months</h3><canvas id="savingsRateLineChart"></canvas></div>
+        <div class="chart-card"><h3><i class="fas fa-chart-simple"></i> Budget vs Actual (Top 5)</h3><canvas id="budgetVsActualChart"></canvas></div>
+        <div class="chart-card"><h3><i class="fas fa-chart-bar"></i> Monthly Income Breakdown</h3><canvas id="monthlyIncomeBreakdownChart"></canvas></div>
+    </div>
+
+    <!-- ========== PERSONAL LEDGER (LENA-DENA) - NOW ABOVE TRANSACTION HISTORY ========== -->
+    <div class="personal-ledger-section">
+        <h3><i class="fas fa-handshake"></i> लेन्-देन् लेजर (Personal Lending/Borrowing) <span style="font-size:0.7rem;">✍️ Multi-Currency | Sign & Complete</span></h3>
+        <div class="ledger-form-row">
+            <div class="field"><label>👤 Person Name</label><input type="text" id="ledgerPerson" placeholder="e.g., Ram, Maa"></div>
+            <div class="field"><label>💰 Amount</label><input type="number" id="ledgerAmount" step="any" placeholder="0.00"></div>
+            <div class="field"><label>💱 Currency</label><select id="ledgerCurrency"><option value="AED">AED</option><option value="USD">USD</option><option value="EUR">EUR</option><option value="GBP">GBP</option><option value="INR">INR</option><option value="Other">Other</option></select></div>
+            <div class="field"><label>🔄 Type</label><select id="ledgerType"><option value="Lent">दिएको (Given)</option><option value="Borrowed">लिएको (Taken)</option></select></div>
+            <div class="field"><label>📅 Date</label><input type="date" id="ledgerDate"></div>
+            <div class="field"><label>📝 Description</label><input type="text" id="ledgerDesc" placeholder="Reason"></div>
+            <div class="field"><button id="addLedgerBtn" class="btn-primary" style="margin-top:22px;"><i class="fas fa-plus"></i> Add Entry</button></div>
+        </div>
+        <div id="ledgerNprPreview" class="ledger-npr-preview"><i class="fas fa-info-circle"></i> NPR equivalent will update automatically</div>
+        <div style="overflow-x: auto;">
+            <table class="ledger-table">
+                <thead><tr><th>Person</th><th>Type</th><th>Original Amount</th><th>NPR Value</th><th>Date</th><th>Description</th><th>Status</th><th>Signed</th><th>Actions</th></tr></thead>
+                <tbody id="ledgerTableBody"></tbody>
+            </table>
+        </div>
+        <div class="kpi-sub"><i class="fas fa-info-circle"></i> Click ✓ to complete and sign (digital signature). All amounts auto-converted using exchange rates above.</div>
+    </div>
+
+    <!-- TRANSACTION HISTORY BOX (compact table inside a card) - NOW AFTER LEDGER -->
+    <div class="transactions-section">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+            <h3><i class="fas fa-list-ul"></i> Transaction History <span style="font-size:0.7rem;">(compact box)</span></h3>
+            <span id="filteredCountBadge" class="kpi-sub">0 records</span>
+        </div>
+        <div style="overflow-x: auto;">
+            <table class="transactions-table">
+                <thead><tr><th>Date</th><th>Account</th><th>Mode</th><th>Type</th><th>Category</th><th>Sub-Cat</th><th>Desc</th><th>Amount</th><th>NPR</th><th>Actions</th></tr></thead>
+                <tbody id="tableBody"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <footer>🔐 Data stored locally | 17 charts | Multi-currency Lena-Dena ledger above transactions | Dark mode & customization</footer>
+</div>
+
+<!-- Transaction Modal -->
+<div id="transactionModal" class="modal"><div class="modal-content"><div class="modal-header" style="display: flex; justify-content: space-between; margin-bottom: 20px;"><span id="modalTitle" style="font-weight: 800;">Add Transaction</span><span style="cursor:pointer; font-size: 1.5rem;" id="closeModalBtn">&times;</span></div><form id="transactionForm"><div class="form-grid"><div class="form-field"><label>Date *</label><input type="date" id="txnDate" required></div><div class="form-field"><label>Account *</label><select id="txnAccount" required><option value="Necessity">Necessity</option><option value="Less necessity">Less necessity</option></select></div><div class="form-field"><label>Payment Mode</label><select id="txnPaymentMode"><option value="Credit">Credit</option><option value="Debit">Debit</option></select></div><div class="form-field"><label>Type *</label><select id="txnCategoryType" required><option value="Income">Income</option><option value="Expense">Expense</option></select></div><div class="form-field"><label>Category *</label><select id="txnCategory" required></select></div><div class="form-field"><label>Sub-Category *</label><select id="txnSubCategory" required></select></div><div class="form-field full-width"><label>Description</label><input type="text" id="txnDescription" placeholder="auto-filled"></div><div class="form-field"><label>Currency</label><select id="txnCurrency"><option value="AED">AED</option><option value="USD">USD</option><option value="EUR">EUR</option><option value="GBP">GBP</option><option value="INR">INR</option><option value="Other">Other</option></select></div><div class="form-field"><label>Amount *</label><input type="number" step="any" id="txnAmount" required></div><div class="form-field"><label>NPR Value</label><input type="number" step="any" id="txnConvertedNPR" readonly style="background:#eef2fa;"></div><div class="form-field full-width"><label>Notes</label><textarea id="txnNotes" rows="2"></textarea></div></div><div class="modal-buttons"><button type="button" id="cancelModalBtn" class="btn-outline">Cancel</button><button type="submit" class="btn-primary">Save Transaction</button></div></form></div></div>
+
+<button class="color-customizer-btn" id="colorCustomizerBtn"><i class="fas fa-palette"></i></button>
+<div id="customizerPanel" class="customizer-panel"><div class="customizer-header"><span><i class="fas fa-fill-drip"></i> Custom Colors</span><button class="close-customizer" id="closeCustomizerBtn">&times;</button></div><div class="mode-switch" id="colorModeSwitch"><button class="mode-btn active" data-mode="light">🌞 Light</button><button class="mode-btn" data-mode="dark">🌙 Dark</button></div><div id="colorPickerContainer"></div><button class="reset-colors" id="resetColorsBtn">⟳ Reset Colors</button></div>
+
+<script>
+    // ======================== FULL CATEGORY DATA (complete, unchanged) ========================
+    const categoryData = {
+        "INCOME":[["Salary","Monthly Salary","Regular job income"],["Bonus","Performance Bonus","Yearly/Quarterly bonus"],["Commission","Sales Commission","Sales based income"],["Freelance","Freelance Work","Online/Offline freelance"],["Business","Business Income","Own business"],["Passive","Passive Income","Rental/Interest"],["Dividend","Stock Dividend","Investment returns"],["Interest","Bank Interest","Savings interest"],["Rental Income","Property Rent","Tenant rent"],["Royalty","Royalty Income","Book/Music/Patent"],["Affiliate","Affiliate Marketing","Online commissions"],["YouTube","YouTube Earnings","Ad revenue"],["Blogging","Blog Income","Blog earnings"],["Sponsorship","Brand Sponsorship","Paid promotions"],["Gift","Received Gift","From family/friends"],["Tips","Restaurant Tips","Monthly tip"],["Refund","Money Returned","Product returns"],["Cashback","Credit Card Cashback","Bank offers"],["Insurance Claim","Insurance Money","Claim received"],["Settlement","Legal Settlement","Court settlement"],["Lottery","Lottery Win","Lottery prize"],["Gambling Win","Casino/Betting","Gambling profit"],["Crypto Win","Crypto Profit","Crypto trading"],["Trading Win","Stock/Crypto Profit","Trading profit"],["Forex Win","Forex Profit","Forex trading"],["Mining","Crypto Mining","Mining income"],["Staking","Crypto Staking","Staking rewards"],["Airdrop","Crypto Airdrop","Free crypto"],["NFT Sale","NFT Profit","NFT selling"],["Metaverse","Virtual Land Sale","Metaverse income"],["Prize","Competition Prize","Won competition"],["Award","Award Money","Award prize"],["Scholarship","Education Scholarship","Study scholarship"],["Grant","Research Grant","Project grant"],["Pension","Retirement Pension","Monthly pension"],["Social Security","Government Benefit","Social security"],["Unemployment","Unemployment Benefit","Job loss benefit"],["Child Benefit","Child Support","Government child aid"],["Tax Refund","Tax Return","Income tax refund"],["Zakat","Zakat Received","Islamic charity"],["Donation","Donation Received","Charity received"],["Inheritance","Family Inheritance","Property/Wealth inherited"],["Sadaqah","Sadaqah Received","Religious gift"]],
+        "HOUSING":[["Rent","Monthly Rent","Apartment/Home rent"],["Mortgage","Home Loan EMI","Monthly mortgage"],["Maintenance","Repairs/Fixing","Home maintenance"],["Furniture","New Furniture","Furniture purchase"],["Home Decor","Decoration Items","Decor items"],["Cleaning","Cleaning Supplies","Monthly cleaning"],["Society Fees","Maintenance Fees","Building fees"],["Property Tax","Annual Tax","Government tax"],["Insurance","Home Insurance","Insurance premium"],["Security Deposit","Rent Deposit","Advance payment"],["Agency Fee","Broker Commission","Real estate agent"],["Moving","Packing/Moving","Shifting expenses"],["Renovation","Home Renovation","Painting/Repair"],["Extension","Room Addition","House extension"],["Land","Land Purchase","Buying land"],["Construction","Building House","New construction"],["Parking","Parking Fee","Parking rent"],["Storage","Storage Unit","Extra storage"],["Gardening","Garden Maintenance","Plants/Lawn"],["Pool Maintenance","Swimming Pool","Pool cleaning"],["Gym in Building","Building Gym","Gym maintenance"],["Generator","Generator Fuel","Backup power"],["Solar Panels","Solar Installation","Solar system"],["Water Tank","Water Storage","Tanker water"],["Gas Cylinder","Cooking Gas","Gas refill"],["AC Maintenance","AC Service","AC repair"],["Plumbing","Pipe Repair","Plumber"],["Electrical","Wiring/Repair","Electrician"],["Carpentry","Wood Work","Carpenter"],["Painting","Wall Paint","Painting work"],["Pest Control","Insect Removal","Pest spray"]],
+        "UTILITIES":[["Electricity","DEWA/Bill","Electricity bill"],["Water","Water Bill","Water bill"],["Gas","Gas Cylinder","Cooking gas"],["Internet","WiFi/Data","Internet connection"],["Mobile","Phone Bill","Mobile recharge"],["Landline","Home Phone","Landline bill"],["Cable TV","TV Subscription","TV channels"],["Streaming","Netflix/Spotify","OTT platforms"],["Garbage","Waste Collection","Municipal fee"],["Sewage","Drainage Fee","Sewer charge"],["Chiller","AC Cooling","District cooling"],["Heating","Heater/Gas","Winter heating"],["Generator","Backup Power","Generator fuel"],["Satellite","Dish TV","Satellite TV"],["VPN","VPN Service","VPN subscription"],["Cloud Storage","iCloud/Google Drive","Cloud storage"],["Domain","Website Domain","Domain renewal"],["Hosting","Web Hosting","Website hosting"],["Email","Email Service","Professional email"],["Software","Software License","Software purchase"],["Antivirus","PC Protection","Antivirus subscription"],["Operating System","Windows/Mac","OS license"],["App Subscription","App Store","App payments"],["News Subscription","Newspaper","News access"],["Magazine","Magazine Subscription","Magazine"]],
+        "GROCERY":[["Supermarket","Carrefour/Lulu","Monthly grocery"],["Local Market","Vegetable Market","Fresh vegetables"],["Organic Store","Organic Food","Healthy food"],["Wholesale","Bulk Purchase","Wholesale items"],["Online Grocery","Talabat/Insta","Online delivery"],["Meat Shop","Butcher","Fresh meat"],["Fish Market","Seafood","Fresh fish"],["Chicken Shop","Poultry","Fresh chicken"],["Fruits","Fresh Fruits","Fruits only"],["Vegetables","Fresh Veggies","Vegetables only"],["Dairy","Milk/Cheese","Dairy products"],["Bakery","Bread/Cake","Bakery items"],["Frozen Food","Frozen Items","Frozen food"],["Canned Food","Canned Items","Canned goods"],["Beverages","Drinks/Juice","Soft drinks"],["Water","Bottled Water","Drinking water"],["Snacks","Chips/Cookies","Snacks items"],["Baby Food","Infant Food","Baby products"],["Pet Food","Dog/Cat Food","Pet supplies"],["Household","Cleaning Items","Detergent/Soap"],["Personal Care","Toiletries","Shampoo/Soap"],["Stationery","Office Supplies","Pen/Paper"]],
+        "FOOD":[["Restaurant","Dine Out","Restaurant eating"],["Fast Food","Burger/Pizza","Fast food"],["Fine Dining","Luxury Restaurant","High-end restaurant"],["Cafe","Coffee/Tea","Cafe visits"],["Delivery","Talabat/Home","Food delivery"],["Street Food","Local Eats","Street food"],["Office Lunch","Daily Lunch","Workday lunch"],["Dinner","Home Dinner","Home cooked dinner"],["Breakfast","Morning Meal","Breakfast"],["Brunch","Weekend Brunch","Late breakfast"],["Karak/Chai","Tea/Coffee Shop","Chai breaks"],["Ice Cream","Dessert","Ice cream"],["Cake","Pastry","Cake purchase"],["Juice","Fresh Juice","Juice bar"],["Smoothie","Healthy Drink","Smoothie"],["Food Truck","Mobile Food","Food truck"],["Buffet","All you can eat","Buffet meal"],["Takeaway","Parcel Food","Packed food"],["Catering","Event Food","Party catering"],["Meal Prep","Prepared Meals","Weekly meal prep"],["Diet Food","Healthy Meal","Diet plan"],["Protein","Protein Shake","Gym protein"]],
+        "TRANSPORT":[["Public Transport","Metro/Bus","Public transport"],["Metro","Dubai Metro","Metro card"],["Bus","City Bus","Bus fare"],["Taxi","Regular Taxi","Taxi rides"],["Ride Share","Careem/Uber","App-based rides"],["Fuel","Petrol/Diesel","Vehicle fuel"],["Parking","Paid Parking","Parking fees"],["Toll","Salik/Toll Road","Toll charges"],["Car Maintenance","Service/Repair","Car service"],["Car Insurance","Annual Insurance","Insurance premium"],["Car Loan EMI","Monthly Payment","Car loan installment"],["Car Registration","RTA Renewal","Vehicle registration"],["Car Inspection","Passing Test","Vehicle test"],["Driving License","License Fee","License renewal"],["Fine","Traffic Fine","RTA fine"],["Air Travel","Flight Tickets","Air tickets"],["Train","Railway Ticket","Train journey"],["Ship","Ferry/Cruise","Sea travel"],["Bicycle","Cycle Purchase","Bike/cycle"],["Bike Maintenance","Cycle Repair","Bike service"],["Scooter","Electric Scooter","Scooter purchase"],["Rental Car","Car Rental","Daily rental"],["Valet","Valet Parking","Valet service"],["Tow Truck","Vehicle Towing","Towing service"]],
+        "HEALTHCARE":[["Doctor","General Physician","Doctor visit"],["Specialist","Specialist Doctor","Expert doctor"],["Dentist","Dental Checkup","Dental care"],["Orthodontist","Braces","Teeth alignment"],["Eye Doctor","Optometrist","Eye checkup"],["Glasses","Spectacles","Eyeglasses"],["Contact Lenses","Lens","Contact lens"],["Laser Surgery","Eye Laser","LASIK surgery"],["Hospital","Medical Treatment","Hospitalization"],["Surgery","Operation","Surgical procedure"],["Pharmacy","Medicines","Medicine purchase"],["Health Insurance","Medical Insurance","Insurance premium"],["Gym","Membership","Gym fees"],["Personal Trainer","Fitness Coach","PT sessions"],["Yoga","Yoga Class","Yoga sessions"],["Vitamins","Supplements","Health supplements"],["Mental Health","Therapy","Counseling"],["Psychologist","Mind Doctor","Psychology"],["Physiotherapy","Physical Therapy","Body therapy"],["Chiropractor","Back Treatment","Spine care"],["Skin Care","Dermatologist","Skin treatment"],["Hair Treatment","Trichologist","Hair care"],["Vaccination","Vaccine","Immunization"],["COVID Test","PCR Test","COVID testing"],["Medical Test","Blood Test","Lab test"],["X-Ray","Radiology","X-ray/scan"],["MRI","Scan","MRI scan"],["Ambulance","Emergency Vehicle","Ambulance service"],["Maternity","Pregnancy","Maternity care"],["Baby Health","Infant Care","Baby checkup"],["Elder Care","Senior Citizen","Elderly care"]],
+        "SHOPPING":[["Clothes","Apparel","Clothing"],["Traditional","Kurta/Saree","Traditional wear"],["Western","Jeans/T-Shirt","Western clothes"],["Kids Wear","Children Clothes","Kids clothing"],["Baby Wear","Infant Clothes","Baby clothes"],["Winter Wear","Jacket/Sweater","Winter clothes"],["Summer Wear","T-Shirts","Summer clothes"],["Sportswear","Gym Clothes","Active wear"],["Footwear","Shoes","Shoes purchase"],["Sports Shoes","Running Shoes","Athletic shoes"],["Formal Shoes","Office Shoes","Formal footwear"],["Sandals","Flip Flops","Casual sandals"],["Electronics","Gadgets","Electronics"],["Mobile Phone","Smartphone","Phone purchase"],["Laptop","Computer","Laptop purchase"],["Tablet","iPad","Tablet"],["Smart Watch","Apple Watch","Smart watch"],["Headphones","AirPods","Headset"],["Speaker","Bluetooth Speaker","Music speaker"],["Camera","DSLR","Camera purchase"],["TV","Television","TV purchase"],["Gaming Console","PlayStation","PS/Xbox"],["Video Games","Game CD","Games"],["Accessories","Watches/Bags","Accessories"],["Watch","Timepiece","Wrist watch"],["Sunglasses","Eye Protection","Sunglasses"],["Bag","Handbag/Backpack","Bags"],["Luggage","Suitcase","Travel bags"],["Wallet","Money Holder","Wallet"],["Belt","Waist Belt","Belt"],["Cosmetics","Makeup/Skincare","Beauty products"],["Makeup","Foundation/Lipstick","Makeup items"],["Skincare","Cream/Lotion","Skin care"],["Perfume","Fragrance","Perfume/Attar"],["Hair Care","Shampoo/Oil","Hair products"],["Jewelry","Gold/Silver","Jewelry"],["Gold","24K Gold","Gold purchase"],["Silver","Silver Item","Silver"],["Diamond","Diamond Jewelry","Diamond"],["Pearl","Pearl Jewelry","Pearl"],["Gifts","Presents","Gift items"],["Books","Reading Material","Books"],["Stationery","Office Supplies","Pen/Paper"],["Art Supplies","Painting","Art materials"],["Sports Equipment","Gear","Sports items"],["Home Appliances","Fridge/AC","Appliances"],["Kitchen Items","Utensils","Kitchenware"],["Bedding","Sheets/Pillows","Bed items"],["Towels","Bath Linen","Towels"],["Curtains","Window Cover","Curtains"],["Carpet","Rug","Carpet"]],
+        "ENTERTAINMENT":[["Movies","Cinema","Movie tickets"],["Concerts","Live Shows","Concert tickets"],["Sports Events","Matches","Sports tickets"],["Theme Parks","Global Village","Amusement parks"],["Water Parks","Atlantis","Water park"],["Desert Safari","Dubai Desert","Desert trip"],["Museums","Exhibitions","Museum entry"],["Zoo","Animal Park","Zoo visit"],["Aquarium","Dubai Aquarium","Underwater"],["Hobbies","Personal Interests","Hobby expenses"],["Nightlife","Clubs/Bars","Night out"],["Weekend Trip","Short Vacation","Weekend getaway"],["Gaming","Video Games","Gaming expenses"],["Bowling","Bowling Alley","Bowling"],["Skating","Ice Skating","Ski Dubai"],["Escape Room","Puzzle Game","Escape game"],["Paintball","War Game","Paintball"],["Go Kart","Racing","Go karting"],["VR","Virtual Reality","VR gaming"],["Arcade","Game Center","Arcade games"],["Board Games","Monopoly","Board games"],["Party","Birthday Party","Party expenses"],["Dinner Show","Dinner with Show","Dinner show"],["Comedy Show","Stand Up","Comedy"],["Theatre","Drama/Play","Theatre show"],["Opera","Classical Music","Opera"],["Ballet","Dance Show","Ballet"],["Festival","Cultural Event","Festival"],["Fireworks","New Year Eve","Fireworks show"],["Balloon Ride","Hot Air Balloon","Balloon ride"],["Skydiving","Adventure Sport","Skydiving"],["Scuba Diving","Underwater","Diving"],["Hiking","Mountain Trek","Hiking"],["Camping","Overnight Stay","Camping"],["Fishing","Angling","Fishing trip"],["Boating","Lake Ride","Boating"],["Yacht","Luxury Boat","Yacht party"]],
+        "FAMILY":[["Remittance","Ghar Bheja","Money sent home"],["Gifts","Family Gifts","Gift for family"],["Child Care","Baby/Kids","Children expenses"],["Baby Food","Infant Food","Baby formula"],["Diapers","Baby Diapers","Diaper purchase"],["School Fees","Education","School/College fees"],["Tuition","Private Classes","Extra classes"],["School Supplies","Books/Uniform","School items"],["Wedding","Marriage Expense","Wedding costs"],["Engagement","Ring/Party","Engagement"],["Birthday","Birthday Party","Family birthday"],["Anniversary","Wedding Anniversary","Anniversary"],["Emergency Help","Family Support","Emergency help"],["Medical Help","Family Health","Family medical"],["Eidi","Festival Gifts","Festival money"],["Dashain","Dashain Gift","Dashain/Tihar"],["Eid","Eid Gift","Eid celebration"],["Diwali","Diwali Gift","Diwali"],["Christmas","Xmas Gift","Christmas"],["New Year","New Year Gift","New Year"],["Family Dinner","Restaurant with Family","Family outing"],["Family Vacation","Trip with Family","Family travel"],["Elder Care","Parents Support","Parents care"],["Sibling Support","Brother/Sister","Sibling help"],["Cousin","Relative Support","Cousin help"],["Marriage Gift","Wedding Gift","Wedding present"],["Baby Shower","New Baby Gift","Baby shower"],["Funeral","Last Rites","Funeral expenses"],["Charity","Family Charity","Charity in family name"]],
+        "EDUCATION":[["School Fees","School/College","School fees"],["Tuition","Private Classes","Tuition fees"],["Courses","Online/Offline","Course fees"],["University","Higher Education","University fees"],["Master Degree","Post Graduate","Master's"],["PhD","Doctorate","PhD"],["Certifications","Exam Fees","Certification costs"],["Books","Textbooks","Educational books"],["Stationery","Supplies","School supplies"],["Laptop for Study","Education Laptop","Student laptop"],["Uniform","School Dress","Uniform"],["School Bag","Backpack","School bag"],["Lunch Box","Tiffin","Lunch box"],["School Trip","Educational Tour","School trip"],["Student Loan","Loan Payment","Education loan"],["Scholarship","Study Award","Scholarship received"],["Study Abroad","Foreign Education","Overseas study"],["Visa for Study","Student Visa","Study visa"],["Language Course","English/Arabic","Language learning"],["Computer Course","IT Training","Computer class"],["Driving School","License Training","Driving lessons"],["Workshop","Seminar","Workshop"],["Conference","Professional Event","Conference"],["Exam Fee","Test Fee","Exam registration"],["Assignment","Project Work","Assignment help"],["Thesis","Research Paper","Thesis work"],["Lab Fee","Science Lab","Lab charges"],["Library","Library Membership","Library fee"],["Online Subscription","Coursera/Udemy","Online learning"]],
+        "TRAVEL":[["Flights","Air Tickets","Flight booking"],["Hotels","Accommodation","Hotel stay"],["Resort","Luxury Stay","Resort"],["Visa","Entry Permit","Visa fees"],["Passport","Renewal","Passport fees"],["Luggage","Bags/Suitcase","Travel bags"],["Tour Package","Group Tour","Package tour"],["Travel Insurance","Coverage","Travel insurance"],["Local Transport","Taxi/Bus","Local travel"],["Car Rental","Rent a Car","Rental car"],["Fuel","Petrol on Trip","Fuel during trip"],["Food on Trip","Travel Food","Food while traveling"],["Sightseeing","Tourist Places","Entry fees"],["Guide","Tour Guide","Guide service"],["Tips","Gratuity","Tips"],["Souvenirs","Gift Items","Local gifts"],["Shopping on Trip","Travel Shopping","Shopping abroad"],["Emergency","Urgent Travel","Emergency trip"],["Ticket Change","Reschedule Fee","Change fee"],["Baggage Fee","Extra Luggage","Extra baggage"],["Airport Tax","Departure Fee","Airport tax"],["Vaccination","Travel Vaccine","Yellow fever etc"],["PCR Test","COVID Test","Travel test"],["Hotel Tax","Tourism Fee","Hotel tax"],["Room Service","In-room Dining","Room service"],["Minibar","Hotel Drinks","Minibar charges"],["Spa","Hotel Spa","Spa during trip"],["Gym on Trip","Hotel Gym","Gym access"],["Pool","Hotel Pool","Pool access"],["WiFi on Trip","Internet Abroad","Roaming/Data"]],
+        "INVESTMENT":[["Stocks","Shares","Stock market"],["IPO","Initial Public Offer","IPO investment"],["Mutual Funds","MF/SIP","Mutual funds"],["ETF","Exchange Traded Fund","ETF investment"],["Bonds","Government Bonds","Bond investment"],["Sukuk","Islamic Bonds","Islamic bonds"],["Fixed Deposit","FD/RD","Bank deposits"],["Savings Account","Bank Savings","Savings"],["Crypto","Bitcoin/Eth","Cryptocurrency"],["Bitcoin","BTC","Bitcoin"],["Ethereum","ETH","Ethereum"],["Altcoins","Other Crypto","Altcoins"],["Stablecoins","USDT/USDC","Stable coins"],["DeFi","Decentralized Finance","DeFi protocols"],["NFT","Non-Fungible Token","NFT purchase"],["Metaverse","Virtual Land","Metaverse property"],["Gold","Physical/Digital","Gold investment"],["Gold ETF","Paper Gold","Gold ETF"],["Silver","Silver Investment","Silver"],["Platinum","Platinum","Platinum"],["Diamond","Diamond Investment","Diamond"],["Real Estate","Property","Property investment"],["Land","Plot Purchase","Land investment"],["Commercial Property","Shop/Office","Commercial"],["REIT","Real Estate Trust","REIT investment"],["Business","Own Business","Business investment"],["Franchise","Business Franchise","Franchise investment"],["Startup","New Business","Startup funding"],["Angel Investment","Startup Funding","Angel investor"],["Private Equity","PE Investment","Private equity"],["Venture Capital","VC Funding","Venture capital"],["Forex","Currency Trading","Forex investment"],["Commodity","Oil/Gas","Commodity trading"],["Options","Options Trading","Options"],["Futures","Future Trading","Futures"],["Warrants","Warrant Trading","Warrants"],["Pension Fund","Retirement Fund","Pension investment"],["Life Insurance","Insurance Investment","Insurance plan"],["Education Fund","Child Future","Education savings"],["Marriage Fund","Wedding Savings","Marriage fund"],["Emergency Fund","Rainy Day Fund","Emergency savings"]],
+        "LOAN":[["Personal Loan","Loan Liya","Personal loan"],["Home Loan","Mortgage","Home loan"],["Car Loan","Vehicle Loan","Car loan"],["Education Loan","Study Loan","Education loan"],["Business Loan","Business Funding","Business loan"],["Gold Loan","Loan against Gold","Gold loan"],["Loan Against Property","Mortgage Loan","Loan against property"],["Credit Card","Card Debt","Credit card dues"],["Overdraft","Bank OD","Overdraft"],["Payday Loan","Salary Advance","Payday loan"],["Microfinance","Small Loan","Micro loan"],["Friends Loan","Loan from Friend","Friend loan"],["Family Loan","Loan from Family","Family loan"],["Given","Loan Diya","Loan given"],["To Friend","Loan to Friend","Friend loan"],["To Family","Loan to Family","Family loan"],["To Relative","Loan to Relative","Relative loan"],["To Business","Loan to Business","Business loan given"],["EMI","Monthly Payment","EMI payment"],["Interest","Interest Paid","Interest payment"],["Principal","Principal Paid","Principal payment"],["Prepayment","Early Payment","Prepayment"],["Late Fee","Penalty Charge","Late payment fee"],["Processing Fee","Loan Charges","Processing fee"],["Foreclosure","Loan Closure","Loan closed"],["Refinance","Loan Refinancing","New loan to pay old"]],
+        "ASSET":[["Car","Vehicle","Car asset"],["Electric Car","EV Vehicle","Electric car"],["Bike","Motorcycle","Bike asset"],["Electric Bike","E-Scooter","Electric scooter"],["Bicycle","Cycle","Bicycle"],["Property","House/Land","Property asset"],["Apartment","Flat","Apartment"],["Villa","Independent House","Villa"],["Land","Plot","Land"],["Commercial","Shop/Office","Commercial property"],["Electronics","Laptop/Phone","Electronics"],["Mobile Phone","Smartphone","Phone"],["Laptop","Computer","Laptop"],["Tablet","iPad","Tablet"],["Smart Watch","Apple Watch","Watch"],["TV","Television","TV"],["Camera","DSLR","Camera"],["Gaming Console","PS5","Gaming"],["Gold","Jewelry","Gold asset"],["Gold Bar","Physical Gold","Gold bar"],["Gold Coin","Coin","Gold coin"],["Silver","Silver Item","Silver"],["Diamond","Diamond Jewelry","Diamond"],["Pearl","Pearl","Pearl"],["Crypto","Digital Asset","Crypto asset"],["Bitcoin","BTC","Bitcoin"],["Ethereum","ETH","Ethereum"],["NFT","Digital Art","NFT"],["Stocks","Shares","Stock asset"],["Mutual Funds","MF Units","MF units"],["Bonds","Government Bonds","Bonds"],["FD","Fixed Deposit","FD"],["Business","Own Business","Business asset"],["Furniture","Home Furniture","Furniture"],["Home Decor","Decoration","Decor items"],["Artwork","Paintings","Art"],["Antiques","Old Items","Antiques"],["Watch Collection","Luxury Watches","Watch collection"],["Bag Collection","Luxury Bags","Bag collection"],["Shoe Collection","Sneakers","Shoe collection"],["Book Collection","Library","Books"],["Musical Instrument","Guitar/Piano","Instruments"]],
+        "EMERGENCY":[["Medical Emergency","Health Crisis","Medical emergency"],["Accident","Car/Bike Accident","Accident expense"],["Hospitalization","Emergency Admission","Hospital"],["Surgery","Emergency Operation","Surgery"],["Ambulance","Emergency Vehicle","Ambulance"],["Medicine","Urgent Medicine","Emergency meds"],["Job Loss","Unemployment","Job loss fund"],["Salary Delay","Late Salary","Salary pending"],["Business Loss","Business Down","Business loss"],["Urgent Travel","Family Emergency","Emergency travel"],["Flight Emergency","Last Minute Flight","Urgent flight"],["Visa Emergency","Urgent Visa","Emergency visa"],["Passport Lost","Lost Document","Passport lost"],["Wallet Lost","Money Lost","Wallet lost"],["Phone Lost","Device Lost","Phone lost"],["Car Breakdown","Vehicle Issue","Car breakdown"],["Towing","Vehicle Towing","Towing service"],["Flat Tire","Puncture","Tire repair"],["Battery Dead","Car Battery","Battery jump"],["Lockout","Keys Locked","Locked out"],["Fine/Penalty","RTA/Traffic Fine","Fines/penalties"],["Traffic Fine","Speeding Fine","Traffic ticket"],["Parking Fine","Parking Ticket","Parking fine"],["Late Fee","Bill Penalty","Late payment"],["Legal Fee","Lawyer Charges","Legal emergency"],["Court Fee","Legal Case","Court case"],["Document Loss","ID Lost","Document lost"],["Home Emergency","Burglary","Home break-in"],["Fire Damage","House Fire","Fire"],["Water Damage","Pipe Burst","Water leak"],["AC Breakdown","No Cooling","AC emergency"],["Power Cut","Electricity Out","Power outage"],["Gas Leak","Gas Emergency","Gas leak"],["Natural Disaster","Flood/Earthquake","Disaster"],["Family Emergency","Home Crisis","Family issue"],["Friend Emergency","Friend Help","Friend crisis"],["Theft","Stolen Items","Theft loss"],["Scam","Fraud Loss","Scammed"]],
+        "BILLS":[["DEWA","Electricity/Water","DEWA bill"],["Electricity","Electric Bill","Electricity only"],["Water","Water Bill","Water only"],["Gas","Gas Bill","Gas bill"],["Internet","WiFi Bill","Internet bill"],["Du Mobile","Phone Bill","Du bill"],["Etisalat","Etisalat Bill","Etisalat"],["Virgin Mobile","Virgin Bill","Virgin"],["Landline","Home Phone","Landline"],["Cable TV","TV Subscription","Cable"],["Satellite","Dish TV","Satellite"],["Gym","Gym Membership","Gym bill"],["Netflix","Netflix Subscription","Netflix"],["Amazon Prime","Prime Video","Amazon Prime"],["Spotify","Spotify Premium","Spotify"],["Apple Music","Apple Music","Apple Music"],["YouTube Premium","YT Music","YouTube"],["Disney Plus","Disney+","Disney+"],["HBO Max","HBO Max","HBO"],["VPN","VPN Service","VPN"],["Domain","Domain Renewal","Domain"],["Hosting","Web Hosting","Hosting"],["Microsoft 365","Office Subscription","Microsoft"],["Adobe","Creative Cloud","Adobe"],["iCloud","Apple Storage","iCloud"],["Google Drive","Google Storage","Google Drive"],["Dropbox","Cloud Storage","Dropbox"],["Credit Card Fee","Annual Fee","Card fee"],["Bank Charges","Maintenance Fee","Bank fee"],["Insurance","Monthly Premium","Insurance bill"],["School Fees","Monthly Fee","School bill"],["Maintenance","Society Fee","Maintenance bill"]],
+        "EXPENSE":[["EMI","Loan EMI","EMI expense"],["Maintenance","General Maint","Maintenance"],["Repair","Repair Cost","Repair"],["Service","Service Charge","Service"],["Fee","Service Fee","Bank/Service fee"],["Tax","Government Tax","Tax payment"],["VAT","Value Added Tax","VAT"],["Customs Duty","Import Tax","Customs"],["Penalty","Fine/Penalty","Penalty charges"],["Late Fee","Delay Charge","Late fee"],["Interest","Interest Paid","Interest"],["Commission","Broker Fee","Commission"],["Processing Fee","Service Charge","Processing"],["Membership","Club Fee","Membership"],["Subscription","Recurring Fee","Subscription"],["Donation","Charity","Donation"],["Zakat","Islamic Charity","Zakat"],["Sadaqah","Voluntary Charity","Sadaqah"],["Tithe","Church Donation","Tithe"],["Welfare","Community Help","Welfare"]],
+        "BUSINESS":[["Rent","Office Rent","Business rent"],["Salary","Employee Salary","Staff salary"],["Wages","Worker Payment","Daily wages"],["Bonus","Employee Bonus","Staff bonus"],["Commission","Sales Commission","Sales commission"],["Inventory","Stock Purchase","Business inventory"],["Raw Material","Supplies","Materials"],["Equipment","Machinery","Business equipment"],["Tools","Work Tools","Tools"],["Software","Business Software","Software"],["License","Business License","License fee"],["Permit","Work Permit","Permit"],["Insurance","Business Insurance","Insurance"],["Marketing","Advertising","Marketing"],["Advertising","Ads","Ads"],["Social Media","SM Marketing","Social media"],["Website","Website Cost","Website"],["SEO","Search Optimization","SEO"],["Printing","Print Material","Printing"],["Stationery","Office Supplies","Stationery"],["Furniture","Office Furniture","Office furniture"],["Utilities","Business Bills","Utilities"],["Electricity","Business Electric","Electricity"],["Water","Business Water","Water"],["Internet","Business Internet","Internet"],["Phone","Business Phone","Phone"],["Travel","Business Travel","Travel"],["Accommodation","Business Stay","Hotel"],["Meals","Business Meals","Client meals"],["Entertainment","Client Entertainment","Client fun"],["Gifts","Client Gifts","Gifts"],["Training","Staff Training","Training"],["Conference","Business Event","Conference"],["Exhibition","Trade Show","Exhibition"],["Sponsorship","Event Sponsorship","Sponsorship"],["Tax","Business Tax","Tax"],["VAT","Value Added Tax","VAT"],["Customs","Import Duty","Customs"],["Legal","Lawyer Fees","Legal"],["Accounting","CA Fees","Accountant"],["Audit","Audit Fees","Audit"],["Consultant","Consultancy Fee","Consultant"],["Maintenance","Business Maint","Maintenance"],["Repair","Equipment Repair","Repair"],["Cleaning","Office Cleaning","Cleaning"],["Security","Security Service","Security"],["Transport","Logistics","Transport"],["Delivery","Shipping Cost","Delivery"],["Warehouse","Storage Cost","Warehouse"],["Franchise Fee","Royalty","Franchise"],["Profit","Business Income","Profit"],["Loss","Business Loss","Loss"]],
+        "CHARITY":[["Zakat","Islamic Charity","Zakat"],["Sadaqah","Voluntary Charity","Sadaqah"],["Fitrana","Eid Charity","Fitrana"],["Donation","General Donation","Donation"],["Tithe","Church Donation","Tithe"],["Temple","Mandir Donation","Temple"],["Mosque","Masjid Donation","Mosque"],["Gurdwara","Gurudwara Donation","Gurdwara"],["Church","Church Donation","Church"],["NGO","NGO Donation","NGO"],["Orphanage","Orphan Support","Orphan"],["Elderly","Old Age Home","Elderly"],["Disabled","Special Needs","Disabled"],["Education","Poor Student","Education charity"],["Medical","Patient Help","Medical charity"],["Food","Food Distribution","Food charity"],["Water","Water Well","Water charity"],["Clothes","Clothing Donation","Clothes"],["Ramadan","Ramadan Charity","Ramadan"],["Eid","Eid Charity","Eid"],["Dashain","Dashain Gift","Dashain"],["Tihar","Tihar Gift","Tihar"],["Diwali","Diwali Charity","Diwali"],["Christmas","Christmas Charity","Christmas"],["New Year","New Year Charity","New Year"]],
+        "MISCELLANEOUS":[["Other","Misc Expense","Other expenses"],["Uncategorized","Not Listed","Uncategorized"],["Emergency","Emergency Only","Emergency"],["Cash","Cash Expense","Cash payment"],["Petty Cash","Small Expense","Petty cash"],["Tip","Gratuity","Tip"],["Service Charge","Service Fee","Service charge"],["Convenience Fee","Extra Charge","Convenience fee"],["Delivery Fee","Shipping","Delivery"],["Packing Charge","Packaging","Packing"],["Installation","Setup Fee","Installation"],["Activation","Activation Fee","Activation"],["Registration","Registration Fee","Registration"],["Renewal","Renewal Fee","Renewal"],["Upgrade","Upgrade Cost","Upgrade"],["Downgrade","Downgrade","Downgrade"],["Cancellation","Cancel Fee","Cancellation"],["Refund","Money Back","Refund received"],["Adjustment","Balance Adjustment","Adjustment"],["Correction","Error Fix","Correction"]]
+    };
+    for(let c in categoryData) categoryData[c]=categoryData[c].map(([s,d,n])=>({subCategory:s,description:d,notes:n}));
+
+    // Global state
+    let transactions = [];
+    let personalLedger = [];
+    let currentEditId = null;
+    let charts = {};
+
+    function getMonthAndDay(d){ let D=new Date(d); if(isNaN(D)) return {month:"Unknown",day:"Unknown"}; const months=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"]; return {month:months[D.getMonth()],day:["Sun","Mon","Tue","Wed","Thu","Fri","Sat"][D.getDay()]}; }
+    function getExchangeRate(curr){ let r={AED:parseFloat(document.getElementById('rateAED').value)||41.20,USD:133,EUR:145,GBP:170,INR:1.6,Other:1}; return r[curr]||1; }
+
+    function getDefaultTransactions() {
+        return [
+            {id:1001, date:"2026-03-12", account:"Necessity", paymentMode:"Credit", categoryType:"Income", category:"INCOME", subCategory:"Salary", description:"Monthly Salary", currency:"AED", amount:2500, convertedNPR:100300, notes:"Regular job income"},
+            {id:1002, date:"2026-03-17", account:"Necessity", paymentMode:"Debit", categoryType:"Expense", category:"ASSET", subCategory:"Laptop", description:"Computer", currency:"AED", amount:1224, convertedNPR:49106.88, notes:"Laptop purchase"},
+            {id:1003, date:"2026-03-18", account:"Necessity", paymentMode:"Credit", categoryType:"Income", category:"INCOME", subCategory:"Tips", description:"Restaurant Tips", currency:"AED", amount:250, convertedNPR:10030, notes:"Monthly tip"},
+            {id:1004, date:"2026-03-20", account:"Less necessity", paymentMode:"Debit", categoryType:"Expense", category:"FOOD", subCategory:"Cafe", description:"Coffee/Tea", currency:"AED", amount:2, convertedNPR:80.24, notes:"Cafe visits"},
+            {id:1005, date:"2026-03-21", account:"Less necessity", paymentMode:"Debit", categoryType:"Expense", category:"MISCELLANEOUS", subCategory:"Other", description:"Misc Expense", currency:"AED", amount:4, convertedNPR:160.48, notes:"Other expenses"},
+            {id:1006, date:"2026-03-22", account:"Less necessity", paymentMode:"Debit", categoryType:"Expense", category:"FOOD", subCategory:"Cafe", description:"Coffee/Tea", currency:"AED", amount:3, convertedNPR:120.36, notes:"Cafe visits"},
+            {id:1007, date:"2026-03-24", account:"Less necessity", paymentMode:"Debit", categoryType:"Expense", category:"MISCELLANEOUS", subCategory:"Other", description:"Misc Expense", currency:"AED", amount:6, convertedNPR:240.72, notes:"Other expenses"}
+        ].map(t => ({...t, month: getMonthAndDay(t.date).month, day: getMonthAndDay(t.date).day}));
+    }
+
+    function load(){ let s=localStorage.getItem("ult_fin_pro"); if(s) transactions=JSON.parse(s); else transactions=getDefaultTransactions(); loadLedger(); renderAll(); }
+    function save(){ localStorage.setItem("ult_fin_pro",JSON.stringify(transactions)); }
+    function loadLedger(){ let l=localStorage.getItem("personal_ledger_mc"); personalLedger = l ? JSON.parse(l) : []; renderLedgerTable(); }
+    function saveLedger(){ localStorage.setItem("personal_ledger_mc",JSON.stringify(personalLedger)); renderLedgerTable(); }
+
+    function getFiltered(){ 
+        let f=[...transactions]; 
+        let from=document.getElementById('filterDateFrom').value, to=document.getElementById('filterDateTo').value, type=document.getElementById('filterType').value, cat=document.getElementById('filterCategory').value.trim().toLowerCase(), pay=document.getElementById('filterPaymentMode').value, acc=document.getElementById('filterAccount').value;
+        if(from) f=f.filter(t=>t.date>=from); if(to) f=f.filter(t=>t.date<=to); if(type) f=f.filter(t=>t.categoryType===type); if(cat) f=f.filter(t=>t.category.toLowerCase().includes(cat)); if(pay) f=f.filter(t=>t.paymentMode===pay); if(acc) f=f.filter(t=>t.account===acc);
+        return f; 
+    }
+
+    function computeKPIs(f){
+        let inc=0, exp=0, trans=0, dining=0, charity=0, medical=0, family=0, travel=0, loan=0, asset=0, business=0, emergency=0, bills=0, misc=0, necessity=0, lessNecessity=0;
+        f.forEach(t=>{ 
+            if(t.categoryType==="Income") inc+=t.convertedNPR; 
+            else{ 
+                exp+=t.convertedNPR; 
+                if(t.account==="Necessity") necessity+=t.convertedNPR; else if(t.account==="Less necessity") lessNecessity+=t.convertedNPR;
+                if(t.category==="TRANSPORT") trans+=t.convertedNPR; 
+                if(t.subCategory&&(t.subCategory.toLowerCase().includes("restaurant")||t.subCategory.toLowerCase().includes("cafe"))) dining+=t.convertedNPR; 
+                if(t.category==="CHARITY") charity+=t.convertedNPR; 
+                if(t.category==="HEALTHCARE") medical+=t.convertedNPR; 
+                if(t.category==="FAMILY") family+=t.convertedNPR; 
+                if(t.category==="TRAVEL") travel+=t.convertedNPR; 
+                if(t.category==="LOAN") loan+=t.convertedNPR; 
+                if(t.category==="ASSET") asset+=t.convertedNPR; 
+                if(t.category==="BUSINESS") business+=t.convertedNPR; 
+                if(t.category==="EMERGENCY") emergency+=t.convertedNPR; 
+                if(t.category==="BILLS") bills+=t.convertedNPR; 
+                if(t.category==="MISCELLANEOUS") misc+=t.convertedNPR; 
+            } 
+        });
+        document.getElementById('totalIncomeValue').innerHTML=`रु ${inc.toLocaleString()}`; document.getElementById('livingExpenses').innerHTML=`रु ${exp.toLocaleString()}`;
+        document.getElementById('transportAmount').innerHTML=`रु ${trans.toLocaleString()}`; document.getElementById('diningAmount').innerHTML=`रु ${dining.toLocaleString()}`;
+        document.getElementById('charityAmount').innerHTML=`रु ${charity.toLocaleString()}`; document.getElementById('medicalAmount').innerHTML=`रु ${medical.toLocaleString()}`;
+        document.getElementById('familyAmount').innerHTML=`रु ${family.toLocaleString()}`; document.getElementById('travelAmount').innerHTML=`रु ${travel.toLocaleString()}`;
+        document.getElementById('loanAmount').innerHTML=`रु ${loan.toLocaleString()}`; document.getElementById('assetAmount').innerHTML=`रु ${asset.toLocaleString()}`;
+        document.getElementById('businessAmount').innerHTML=`रु ${business.toLocaleString()}`; document.getElementById('emergencyAmount').innerHTML=`रु ${emergency.toLocaleString()}`;
+        document.getElementById('billsAmount').innerHTML=`रु ${bills.toLocaleString()}`; document.getElementById('miscAmount').innerHTML=`रु ${misc.toLocaleString()}`;
+        document.getElementById('necessitySpend').innerHTML=`रु ${necessity.toLocaleString()}`; document.getElementById('lessNecessitySpend').innerHTML=`रु ${lessNecessity.toLocaleString()}`;
+
+        let targetPct=parseFloat(document.getElementById('customTargetPercent').value)/100||0.2; let targetSavings=inc*targetPct; let actualSavings=inc-exp;
+        document.getElementById('targetSavings').innerHTML=`रु ${targetSavings.toLocaleString()}`; document.getElementById('actualSavings').innerHTML=`रु ${actualSavings.toLocaleString()}`;
+        document.getElementById('availableBalance').innerHTML=`रु ${(actualSavings-targetSavings).toLocaleString()}`;
+        let statusDiv=document.getElementById('savingsStatus'); if(actualSavings>=targetSavings) statusDiv.innerHTML='✅ On Track!'; else statusDiv.innerHTML='⚠️ Below target - adjust expenses';
+        if(inc===0) statusDiv.innerHTML='⚖️ Add income to see rule'; let health=Math.min(100,Math.max(0, (actualSavings/targetSavings)*100)); if(isNaN(health)) health=0;
+        document.getElementById('healthScore').innerHTML=`📈 Health Score: ${Math.round(health)}%`;
+    }
+
+    function getMonthlyData(f){ let map=new Map(); for(let i=1;i<=12;i++) map.set(i,{inc:0,exp:0}); f.forEach(t=>{ let d=new Date(t.date); if(isNaN(d)) return; let m=d.getMonth()+1; if(t.categoryType==="Income") map.get(m).inc+=t.convertedNPR; else map.get(m).exp+=t.convertedNPR; }); let months=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']; let incData=[], expData=[]; for(let i=1;i<=12;i++){ incData.push(map.get(i).inc); expData.push(map.get(i).exp); } return {months,incData,expData}; }
+    function getExpensesBySubcat(f){ let map=new Map(); f.forEach(t=>{ if(t.categoryType==="Expense"&&t.subCategory) map.set(t.subCategory,(map.get(t.subCategory)||0)+t.convertedNPR); }); return Array.from(map.entries()).sort((a,b)=>b[1]-a[1]).slice(0,15); }
+    function getMonthlySavings(f){ let map=new Map(); for(let i=1;i<=12;i++) map.set(i,{inc:0,exp:0}); f.forEach(t=>{ let d=new Date(t.date); if(isNaN(d)) return; let m=d.getMonth()+1; if(t.categoryType==="Income") map.get(m).inc+=t.convertedNPR; else map.get(m).exp+=t.convertedNPR; }); let months=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']; let savings=[], target=[]; for(let i=1;i<=12;i++){ let inc=map.get(i).inc; savings.push(inc-map.get(i).exp); target.push(inc*(parseFloat(document.getElementById('customTargetPercent').value)/100||0.2)); } return {months,savings,target}; }
+    function getMonthlyNecessityTrend(f){ let monthlyMap = new Map(); for(let i=1;i<=12;i++) monthlyMap.set(i,{necessity:0, less:0}); f.forEach(t=>{ if(t.categoryType==="Expense"){ let d=new Date(t.date); if(isNaN(d)) return; let m=d.getMonth()+1; if(t.account==="Necessity") monthlyMap.get(m).necessity+=t.convertedNPR; else if(t.account==="Less necessity") monthlyMap.get(m).less+=t.convertedNPR; } }); let months=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']; let necessityData=[], lessData=[]; for(let i=1;i<=12;i++){ necessityData.push(monthlyMap.get(i).necessity); lessData.push(monthlyMap.get(i).less); } return {months, necessityData, lessData}; }
+    function getTopCategoryByAccount(f, accountType, limit=5){ let catMap=new Map(); f.forEach(t=>{ if(t.categoryType==="Expense" && t.account===accountType){ catMap.set(t.category, (catMap.get(t.category)||0)+t.convertedNPR); } }); return Array.from(catMap.entries()).sort((a,b)=>b[1]-a[1]).slice(0,limit); }
+    function getCumulativeNetWorth(f){ let sorted = [...f].sort((a,b)=>new Date(a.date)-new Date(b.date)); let running=0, points=[], labels=[]; sorted.forEach(t=>{ if(t.categoryType==="Income") running+=t.convertedNPR; else running-=t.convertedNPR; points.push(running); labels.push(t.date); }); return {labels, points}; }
+    function getIncomeByCategory(f){ let map=new Map(); f.forEach(t=>{ if(t.categoryType==="Income") map.set(t.category, (map.get(t.category)||0)+t.convertedNPR); }); return Array.from(map.entries()).sort((a,b)=>b[1]-a[1]).slice(0,6); }
+    function getExpenseByCategory(f){ let map=new Map(); f.forEach(t=>{ if(t.categoryType==="Expense") map.set(t.category, (map.get(t.category)||0)+t.convertedNPR); }); return Array.from(map.entries()).sort((a,b)=>b[1]-a[1]).slice(0,6); }
+    function getMonthlyNetIncomeLine(f){ let monthly=new Map(); for(let i=1;i<=12;i++) monthly.set(i,{inc:0,exp:0}); f.forEach(t=>{ let d=new Date(t.date); if(isNaN(d)) return; let m=d.getMonth()+1; if(t.categoryType==="Income") monthly.get(m).inc+=t.convertedNPR; else monthly.get(m).exp+=t.convertedNPR; }); let months=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']; let net=[]; for(let i=1;i<=12;i++) net.push(monthly.get(i).inc - monthly.get(i).exp); return {months, net}; }
+    function getTopIncomeSub(f){ let map=new Map(); f.forEach(t=>{ if(t.categoryType==="Income" && t.subCategory) map.set(t.subCategory, (map.get(t.subCategory)||0)+t.convertedNPR); }); return Array.from(map.entries()).sort((a,b)=>b[1]-a[1]).slice(0,5); }
+    function getSavingsRateOverMonths(f){ let monthly=new Map(); for(let i=1;i<=12;i++) monthly.set(i,{inc:0,exp:0}); f.forEach(t=>{ let d=new Date(t.date); if(isNaN(d)) return; let m=d.getMonth()+1; if(t.categoryType==="Income") monthly.get(m).inc+=t.convertedNPR; else monthly.get(m).exp+=t.convertedNPR; }); let months=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']; let rates=[]; for(let i=1;i<=12;i++){ let inc=monthly.get(i).inc; if(inc>0) rates.push(((inc-monthly.get(i).exp)/inc)*100); else rates.push(0); } return {months, rates}; }
+    function getBudgetVsActual(f){ let budgets={HOUSING:0,FOOD:0,TRANSPORT:0,ENTERTAINMENT:0,SHOPPING:0,HEALTHCARE:0}; f.forEach(t=>{ if(t.categoryType==="Expense" && budgets[t.category]!==undefined) budgets[t.category]+=t.convertedNPR; }); let cats=Object.keys(budgets); let limits=cats.map(c=>parseFloat(localStorage.getItem(`budget_${c}`)||(c==='HOUSING'?30000:c==='FOOD'?15000:c==='TRANSPORT'?8000:c==='ENTERTAINMENT'?5000:c==='SHOPPING'?10000:8000))); let actuals=cats.map(c=>budgets[c]); return {cats, limits, actuals}; }
+    function getMonthlyIncomeBreakdown(f){ let months=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']; let data=Array(12).fill(0); f.forEach(t=>{ if(t.categoryType==="Income"){ let d=new Date(t.date); if(!isNaN(d)) data[d.getMonth()]+=t.convertedNPR; } }); return {months, data}; }
+
+    function renderAllCharts(f){
+        let spend={cred:0,deb:0}; f.forEach(t=>{ if(t.categoryType==="Expense"){ if(t.paymentMode==="Credit") spend.cred+=t.convertedNPR; else spend.deb+=t.convertedNPR; } });
+        if(charts.spend) charts.spend.destroy(); charts.spend=new Chart(document.getElementById('spendByAccountChart'),{type:'doughnut',data:{labels:['Credit','Debit'],datasets:[{data:[spend.cred,spend.deb],backgroundColor:['#F4A261','#2A9D8F']}]}});
+        let totals={inc:0,exp:0}; f.forEach(t=>{ if(t.categoryType==="Income") totals.inc+=t.convertedNPR; else totals.exp+=t.convertedNPR; });
+        if(charts.pie) charts.pie.destroy(); charts.pie=new Chart(document.getElementById('incomeExpensePieChart'),{type:'pie',data:{labels:['Income','Expense'],datasets:[{data:[totals.inc,totals.exp],backgroundColor:['#2C7A4B','#E4725C']}]}});
+        let monthly=getMonthlyData(f); if(charts.monthly) charts.monthly.destroy(); charts.monthly=new Chart(document.getElementById('monthlyNetChart'),{type:'bar',data:{labels:monthly.months,datasets:[{label:'Income',data:monthly.incData,backgroundColor:'#2C7A4B'},{label:'Expense',data:monthly.expData,backgroundColor:'#E4725C'}]}});
+        let subcat=getExpensesBySubcat(f); if(charts.sub) charts.sub.destroy(); charts.sub=new Chart(document.getElementById('expenseSubcategoryChart'),{type:'bar',data:{labels:subcat.map(s=>s[0]),datasets:[{label:'Amount (NPR)',data:subcat.map(s=>s[1]),backgroundColor:'#2A9D8F'}]},options:{indexAxis:'y',responsive:true}});
+        let saveData=getMonthlySavings(f); if(charts.savings) charts.savings.destroy(); charts.savings=new Chart(document.getElementById('monthlySavingsChart'),{type:'bar',data:{labels:saveData.months,datasets:[{label:'Actual Savings',data:saveData.savings,backgroundColor:'#1F5E3A'},{label:'Target Savings',data:saveData.target,type:'line',borderColor:'#F4A261',borderWidth:3,fill:false}]}});
+        let accountSpend={necessity:0, less:0}; f.forEach(t=>{ if(t.categoryType==="Expense"){ if(t.account==="Necessity") accountSpend.necessity+=t.convertedNPR; else if(t.account==="Less necessity") accountSpend.less+=t.convertedNPR; } });
+        if(charts.necessityPie) charts.necessityPie.destroy(); charts.necessityPie=new Chart(document.getElementById('necessityPieChart'),{type:'doughnut',data:{labels:['Necessity','Less Necessity'],datasets:[{data:[accountSpend.necessity,accountSpend.less],backgroundColor:['#2C7A4B','#E9C46A']}]}});
+        let trend=getMonthlyNecessityTrend(f); if(charts.necessityTrend) charts.necessityTrend.destroy(); charts.necessityTrend=new Chart(document.getElementById('monthlyNecessityTrendChart'),{type:'bar',data:{labels:trend.months,datasets:[{label:'Necessity',data:trend.necessityData,backgroundColor:'#2C7A4B'},{label:'Less Necessity',data:trend.lessData,backgroundColor:'#E9C46A'}]}});
+        let topNecessity=getTopCategoryByAccount(f,"Necessity",5); if(charts.topNecessity) charts.topNecessity.destroy(); charts.topNecessity=new Chart(document.getElementById('topNecessityCatChart'),{type:'bar',data:{labels:topNecessity.map(x=>x[0]),datasets:[{label:'Spending (NPR)',data:topNecessity.map(x=>x[1]),backgroundColor:'#2A9D8F'}]},options:{indexAxis:'y'}});
+        let topLess=getTopCategoryByAccount(f,"Less necessity",5); if(charts.topLess) charts.topLess.destroy(); charts.topLess=new Chart(document.getElementById('topLessNecessityCatChart'),{type:'bar',data:{labels:topLess.map(x=>x[0]),datasets:[{label:'Spending (NPR)',data:topLess.map(x=>x[1]),backgroundColor:'#E76F51'}]},options:{indexAxis:'y'}});
+        let cumulative=getCumulativeNetWorth(f); if(charts.cumulative) charts.cumulative.destroy(); charts.cumulative=new Chart(document.getElementById('cumulativeNetWorthChart'),{type:'line',data:{labels:cumulative.labels,datasets:[{label:'Net Worth',data:cumulative.points,borderColor:'#1F5E3A',fill:false,tension:0.2}]}});
+        let incomeCat=getIncomeByCategory(f); if(charts.incomeCat) charts.incomeCat.destroy(); charts.incomeCat=new Chart(document.getElementById('incomeByCategoryChart'),{type:'pie',data:{labels:incomeCat.map(x=>x[0]),datasets:[{data:incomeCat.map(x=>x[1]),backgroundColor:['#2C7A4B','#3B9B62','#5BB57A','#7CCF92','#9EE8AA','#C0FFC2']}]}});
+        let expenseCat=getExpenseByCategory(f); if(charts.expenseCat) charts.expenseCat.destroy(); charts.expenseCat=new Chart(document.getElementById('expenseByCategoryChart'),{type:'pie',data:{labels:expenseCat.map(x=>x[0]),datasets:[{data:expenseCat.map(x=>x[1]),backgroundColor:['#E4725C','#E68A6F','#EA9F86','#EEB49D','#F2C9B4','#F6DECB']}]}});
+        let netLine=getMonthlyNetIncomeLine(f); if(charts.netLine) charts.netLine.destroy(); charts.netLine=new Chart(document.getElementById('monthlyNetIncomeLineChart'),{type:'line',data:{labels:netLine.months,datasets:[{label:'Net Income (NPR)',data:netLine.net,borderColor:'#1F5E3A',fill:false,tension:0.3}]}});
+        let topIncomeSub=getTopIncomeSub(f); if(charts.topIncomeSub) charts.topIncomeSub.destroy(); charts.topIncomeSub=new Chart(document.getElementById('topIncomeSubChart'),{type:'bar',data:{labels:topIncomeSub.map(x=>x[0]),datasets:[{label:'Amount (NPR)',data:topIncomeSub.map(x=>x[1]),backgroundColor:'#2A9D8F'}]},options:{indexAxis:'y'}});
+        let savingsRate=getSavingsRateOverMonths(f); if(charts.savingsRate) charts.savingsRate.destroy(); charts.savingsRate=new Chart(document.getElementById('savingsRateLineChart'),{type:'line',data:{labels:savingsRate.months,datasets:[{label:'Savings Rate (%)',data:savingsRate.rates,borderColor:'#E9C46A',fill:false,tension:0.3}]}});
+        let budgetActual=getBudgetVsActual(f); if(charts.budgetActual) charts.budgetActual.destroy(); charts.budgetActual=new Chart(document.getElementById('budgetVsActualChart'),{type:'bar',data:{labels:budgetActual.cats,datasets:[{label:'Budget',data:budgetActual.limits,backgroundColor:'#2C7A4B'},{label:'Actual',data:budgetActual.actuals,backgroundColor:'#E4725C'}]}});
+        let monthlyInc=getMonthlyIncomeBreakdown(f); if(charts.monthlyInc) charts.monthlyInc.destroy(); charts.monthlyInc=new Chart(document.getElementById('monthlyIncomeBreakdownChart'),{type:'bar',data:{labels:monthlyInc.months,datasets:[{label:'Income (NPR)',data:monthlyInc.data,backgroundColor:'#2C7A4B'}]}});
+    }
+
+    function renderBudgets(f){ let budgets={HOUSING:0,FOOD:0,TRANSPORT:0,ENTERTAINMENT:0,SHOPPING:0,HEALTHCARE:0}; f.forEach(t=>{ if(t.categoryType==="Expense"&&budgets[t.category]!==undefined) budgets[t.category]+=t.convertedNPR; }); let container=document.getElementById('budgetContainer'); container.innerHTML=''; for(let cat in budgets){ let limit=localStorage.getItem(`budget_${cat}`)||(cat==='HOUSING'?30000:cat==='FOOD'?15000:cat==='TRANSPORT'?8000:cat==='ENTERTAINMENT'?5000:cat==='SHOPPING'?10000:8000); let spent=budgets[cat]; let percent=Math.min(100,(spent/limit)*100); let fillClass=percent>100?'budget-over':''; container.innerHTML+=`<div class="budget-item"><div><strong>${cat}</strong> <span style="float:right">रु ${spent.toLocaleString()} / रु ${limit}</span></div><div class="budget-bar"><div class="budget-fill ${fillClass}" style="width:${percent}%"></div></div><div><input type="number" class="budget-limit" data-cat="${cat}" value="${limit}" style="width:80px; padding:4px; border-radius:12px;"> <button class="set-budget-btn" data-cat="${cat}" style="background:none; border:none; color:var(--primary);"><i class="fas fa-save"></i></button></div></div>`; } document.querySelectorAll('.set-budget-btn').forEach(btn=>{ btn.addEventListener('click',(e)=>{ let cat=btn.dataset.cat; let newLimit=parseFloat(btn.parentElement.querySelector('.budget-limit').value); if(!isNaN(newLimit)) localStorage.setItem(`budget_${cat}`,newLimit); renderBudgets(getFiltered()); }); }); }
+
+    function renderTable(f){ let tbody=document.getElementById('tableBody'); tbody.innerHTML=''; if(f.length===0){tbody.innerHTML='<tr><td colspan="10">No records</td></tr>';return;} f.sort((a,b)=>new Date(b.date)-new Date(a.date)).forEach(t=>{ let r=tbody.insertRow(); r.insertCell(0).innerText=t.date; r.insertCell(1).innerText=t.account; r.insertCell(2).innerText=t.paymentMode; r.insertCell(3).innerHTML=`<span class="${t.categoryType==='Income'?'badge-income':'badge-expense'}">${t.categoryType}</span>`; r.insertCell(4).innerText=t.category; r.insertCell(5).innerText=t.subCategory||'—'; r.insertCell(6).innerText=t.description||''; r.insertCell(7).innerText=`${t.amount} ${t.currency}`; r.insertCell(8).innerText=`रु ${t.convertedNPR.toLocaleString()}`; let ac=r.insertCell(9); ac.className='action-icons'; ac.innerHTML=`<i class="fas fa-edit" data-id="${t.id}"></i> <i class="fas fa-trash-alt" data-id="${t.id}"></i>`; ac.querySelector('.fa-edit').onclick=()=>openEdit(t.id); ac.querySelector('.fa-trash-alt').onclick=()=>{if(confirm("Delete this transaction?")){transactions=transactions.filter(x=>x.id!==t.id);save();renderAll();}}; }); }
+    function openEdit(id){ let t=transactions.find(x=>x.id===id); if(!t) return; currentEditId=id; document.getElementById('modalTitle').innerText="Edit Transaction"; document.getElementById('txnDate').value=t.date; document.getElementById('txnAccount').value=t.account; document.getElementById('txnPaymentMode').value=t.paymentMode; document.getElementById('txnCategoryType').value=t.categoryType; populateCategoryDropdown(t.categoryType); setTimeout(()=>{ document.getElementById('txnCategory').value=t.category; populateSubCategoryDropdown(t.category); setTimeout(()=>{ document.getElementById('txnSubCategory').value=t.subCategory; },20); },20); document.getElementById('txnDescription').value=t.description||''; document.getElementById('txnCurrency').value=t.currency; document.getElementById('txnAmount').value=t.amount; document.getElementById('txnConvertedNPR').value=t.convertedNPR; document.getElementById('txnNotes').value=t.notes||''; document.getElementById('transactionModal').style.display='flex'; updateConvertedNPR(); }
+    function openAdd(){ currentEditId=null; document.getElementById('modalTitle').innerText="Add Transaction"; document.getElementById('transactionForm').reset(); document.getElementById('txnDate').valueAsDate=new Date(); document.getElementById('txnAccount').value="Necessity"; document.getElementById('txnCategoryType').value="Expense"; populateCategoryDropdown("Expense"); document.getElementById('txnCurrency').value="AED"; document.getElementById('txnAmount').value=""; document.getElementById('txnConvertedNPR').value=""; document.getElementById('txnDescription').value=""; document.getElementById('txnNotes').value=""; document.getElementById('transactionModal').style.display='flex'; updateConvertedNPR(); }
+    function populateCategoryDropdown(type){ let catSel=document.getElementById('txnCategory'); catSel.innerHTML=''; Object.keys(categoryData).forEach(c=>{ let opt=document.createElement('option'); opt.value=c; opt.textContent=c; catSel.appendChild(opt); }); populateSubCategoryDropdown(catSel.value); }
+    function populateSubCategoryDropdown(cat){ let subSel=document.getElementById('txnSubCategory'); subSel.innerHTML=''; let items=categoryData[cat]||[]; items.forEach(it=>{ let opt=document.createElement('option'); opt.value=it.subCategory; opt.textContent=it.subCategory; opt.setAttribute('data-desc',it.description); opt.setAttribute('data-notes',it.notes); subSel.appendChild(opt); }); subSel.onchange=()=>{ let sel=subSel.options[subSel.selectedIndex]; if(sel){ document.getElementById('txnDescription').value=sel.getAttribute('data-desc')||''; document.getElementById('txnNotes').value=sel.getAttribute('data-notes')||''; } }; if(subSel.options.length) subSel.onchange(); }
+    function onCategoryTypeChange(){ populateCategoryDropdown(document.getElementById('txnCategoryType').value); }
+    function onCategoryChange(){ let cat=document.getElementById('txnCategory').value; populateSubCategoryDropdown(cat); }
+    function updateConvertedNPR(){ let curr=document.getElementById('txnCurrency').value; let amt=parseFloat(document.getElementById('txnAmount').value); if(!isNaN(amt)) document.getElementById('txnConvertedNPR').value=(amt*getExchangeRate(curr)).toFixed(2); }
+    function saveTransaction(e){ e.preventDefault(); let date=document.getElementById('txnDate').value; if(!date) return alert("Date required"); let account=document.getElementById('txnAccount').value; let paymentMode=document.getElementById('txnPaymentMode').value; let categoryType=document.getElementById('txnCategoryType').value; let category=document.getElementById('txnCategory').value; let subCategory=document.getElementById('txnSubCategory').value; if(!category||!subCategory) return alert("Select category & sub-category"); let description=document.getElementById('txnDescription').value; let currency=document.getElementById('txnCurrency').value; let amount=parseFloat(document.getElementById('txnAmount').value); let convertedNPR=parseFloat(document.getElementById('txnConvertedNPR').value); if(isNaN(amount)) return alert("Invalid amount"); if(isNaN(convertedNPR)) convertedNPR=amount*getExchangeRate(currency); let notes=document.getElementById('txnNotes').value; let {month,day}=getMonthAndDay(date); let newTxn={id:currentEditId||Date.now(),date,account,paymentMode,categoryType,category,subCategory,description,currency,amount,convertedNPR,notes,month,day}; if(currentEditId){ let idx=transactions.findIndex(t=>t.id===currentEditId); if(idx!==-1) transactions[idx]=newTxn; } else transactions.push(newTxn); save(); document.getElementById('transactionModal').style.display='none'; renderAll(); }
+    function renderAll(){ let f=getFiltered(); computeKPIs(f); renderAllCharts(f); renderTable(f); renderBudgets(f); document.getElementById('filteredCountBadge').innerHTML=`${f.length} records`; }
+    function exportCSV(){ let f=getFiltered(); if(!f.length) return alert("No data"); let headers=["Date","Account","Mode","Type","Category","SubCat","Desc","Currency","Amount","NPR","Notes"]; let rows=f.map(t=>[t.date,t.account,t.paymentMode,t.categoryType,t.category,t.subCategory||'',t.description||'',t.currency,t.amount,t.convertedNPR,t.notes||'']); let csv=headers.join(",")+"\n"+rows.map(r=>r.map(c=>`"${String(c).replace(/"/g,'""')}"`).join(",")).join("\n"); let a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"})); a.download=`finance_vault_${new Date().toISOString().slice(0,19)}.csv`; a.click(); }
+    function deleteAllData(){ if(confirm("⚠️ PERMANENT DELETE: This will erase ALL your financial transactions. Are you sure?")){ transactions=[]; save(); renderAll(); } }
+
+    // Personal Ledger Functions (Multi-Currency)
+    function updateLedgerNprPreview(){ let amt=parseFloat(document.getElementById('ledgerAmount').value); let curr=document.getElementById('ledgerCurrency').value; if(!isNaN(amt)){ let npr=amt*getExchangeRate(curr); document.getElementById('ledgerNprPreview').innerHTML=`<i class="fas fa-exchange-alt"></i> NPR value: रु ${npr.toFixed(2)}`; } else { document.getElementById('ledgerNprPreview').innerHTML=`<i class="fas fa-info-circle"></i> NPR equivalent will update automatically`; } }
+    function addLedgerEntry(){
+        let person=document.getElementById('ledgerPerson').value.trim();
+        let amount=parseFloat(document.getElementById('ledgerAmount').value);
+        let currency=document.getElementById('ledgerCurrency').value;
+        let type=document.getElementById('ledgerType').value; // "Lent" or "Borrowed"
+        let date=document.getElementById('ledgerDate').value;
+        let desc=document.getElementById('ledgerDesc').value;
+        if(!person || isNaN(amount) || amount<=0 || !date){ alert('Please fill Person, valid Amount, Currency, and Date'); return; }
+        let convertedNPR=amount*getExchangeRate(currency);
+        let newEntry={ id: Date.now(), person, amount, currency, convertedNPR, type, date, description: desc, status:'pending', completedOn:null, signedBy:null };
+        personalLedger.push(newEntry);
+        saveLedger();
+        document.getElementById('ledgerPerson').value=''; document.getElementById('ledgerAmount').value=''; document.getElementById('ledgerDesc').value=''; document.getElementById('ledgerDate').valueAsDate=new Date(); document.getElementById('ledgerCurrency').value='AED'; updateLedgerNprPreview();
+    }
+    function renderLedgerTable(){
+        let tbody=document.getElementById('ledgerTableBody'); if(!tbody) return;
+        tbody.innerHTML='';
+        if(personalLedger.length===0){ tbody.innerHTML='<tr><td colspan="9">No lending/borrowing records. Add one above.</td></tr>'; return; }
+        personalLedger.sort((a,b)=>new Date(b.date)-new Date(a.date)).forEach(entry=>{
+            let row=tbody.insertRow();
+            row.insertCell(0).innerText=entry.person;
+            let typeText=entry.type==='Lent'?'दिएको (Given)':'लिएको (Taken)';
+            row.insertCell(1).innerHTML=`<span class="badge-${entry.type==='Lent'?'income':'expense'}">${typeText}</span>`;
+            row.insertCell(2).innerHTML=`${entry.amount.toLocaleString()} ${entry.currency}`;
+            row.insertCell(3).innerHTML=`रु ${entry.convertedNPR.toLocaleString()}`;
+            row.insertCell(4).innerText=entry.date;
+            row.insertCell(5).innerText=entry.description||'—';
+            row.insertCell(6).innerHTML=entry.status==='completed' ? '<span class="badge-completed">✅ Completed</span>' : '<span class="badge-pending">⏳ Pending</span>';
+            let signedInfo='';
+            if(entry.completedOn && entry.signedBy) signedInfo=`${entry.signedBy} <br> <small>${entry.completedOn}</small>`;
+            else signedInfo='—';
+            row.insertCell(7).innerHTML=signedInfo;
+            let actions=row.insertCell(8); actions.className='action-icons';
+            if(entry.status !== 'completed'){
+                let completeBtn = document.createElement('i'); completeBtn.className='fas fa-check-circle'; completeBtn.style.color='var(--primary)'; completeBtn.title='Complete & Sign'; completeBtn.onclick=()=>openSignatureComplete(entry.id);
+                actions.appendChild(completeBtn);
+            }
+            let delBtn = document.createElement('i'); delBtn.className='fas fa-trash-alt'; delBtn.style.marginLeft='8px'; delBtn.onclick=()=>{ if(confirm('Delete this ledger entry?')){ personalLedger=personalLedger.filter(l=>l.id!==entry.id); saveLedger(); } };
+            actions.appendChild(delBtn);
+        });
+    }
+    function openSignatureComplete(id){
+        let entry=personalLedger.find(e=>e.id===id);
+        if(!entry || entry.status==='completed') return;
+        let signName = prompt(`✍️ Signature / टिक: Enter your name to complete this transaction with ${entry.person} (${entry.type==='Lent'?'दिएको':'लिएको'} ${entry.amount} ${entry.currency})`, "Your Signature");
+        if(signName && signName.trim() !== ""){
+            entry.status='completed';
+            entry.signedBy=signName.trim();
+            entry.completedOn=new Date().toLocaleDateString();
+            saveLedger();
+        } else if(signName === "") alert("Signature name required to complete.");
+    }
+
+    // Color Customization (full as original)
+    const defaultLightColors = { '--bg': '#f4f7fc', '--card-bg': 'white', '--text': '#1a2c3e', '--primary': '#1F5E3A', '--primary-dark': '#0f4429', '--savings-bg': '#eef5ed', '--savings-label': '#2c6e49', '--savings-value': '#1a3e2c', '--kpi-card-bg': 'white', '--chart-card-bg': 'white', '--budget-item-bg': 'white', '--health-bg': 'white', '--filter-bar-bg': 'white', '--exchange-panel-bg': 'white', '--table-header-bg': '#f8fafc', '--ledger-bg': 'white' };
+    const defaultDarkColors = { '--bg': '#121826', '--card-bg': '#1e2a36', '--text': '#eef2fc', '--primary': '#3b9b62', '--primary-dark': '#2c7a4b', '--savings-bg': '#1f3a2c', '--savings-label': '#7cca9f', '--savings-value': '#c8f0da', '--kpi-card-bg': '#1e2a36', '--chart-card-bg': '#1e2a36', '--budget-item-bg': '#1e2a36', '--health-bg': '#1e2a36', '--filter-bar-bg': '#1e2a36', '--exchange-panel-bg': '#1e2a36', '--table-header-bg': '#253544', '--ledger-bg': '#1e2a36' };
+    let customLightColors = {}, customDarkColors = {};
+    let currentColorMode = 'light';
+    function loadColorPrefs() { const l=localStorage.getItem('custom_light_colors'); const d=localStorage.getItem('custom_dark_colors'); customLightColors=l?JSON.parse(l):{...defaultLightColors}; customDarkColors=d?JSON.parse(d):{...defaultDarkColors}; }
+    function applyColorScheme() { const isDark=document.body.classList.contains('dark'); const colors=isDark?{...defaultDarkColors,...customDarkColors}:{...defaultLightColors,...customLightColors}; for(let [k,v] of Object.entries(colors)) document.documentElement.style.setProperty(k,v); }
+    function saveColorsToStorage() { localStorage.setItem('custom_light_colors',JSON.stringify(customLightColors)); localStorage.setItem('custom_dark_colors',JSON.stringify(customDarkColors)); applyColorScheme(); }
+    function rgbToHex(rgb){ if(!rgb||rgb.startsWith('#')) return rgb||'#ffffff'; const div=document.createElement('div'); div.style.color=rgb; document.body.appendChild(div); const c=getComputedStyle(div).color; document.body.removeChild(div); const m=c.match(/^rgb\((\d+),\s*(\d+),\s*(\d+)\)$/); if(m) return `#${((1<<24)+(parseInt(m[1])<<16)+(parseInt(m[2])<<8)+parseInt(m[3])).toString(16).slice(1)}`; return '#ffffff'; }
+    function buildColorPickerUI(){ const container=document.getElementById('colorPickerContainer'); const mode=currentColorMode; const target=mode==='light'?{...defaultLightColors,...customLightColors}:{...defaultDarkColors,...customDarkColors}; const keys=['--bg','--card-bg','--text','--primary','--primary-dark','--savings-bg','--savings-label','--savings-value','--kpi-card-bg','--chart-card-bg','--budget-item-bg','--health-bg','--filter-bar-bg','--exchange-panel-bg','--table-header-bg','--ledger-bg']; let html='<div class="color-group">'; keys.forEach(k=>{ let name=k.replace(/--/g,'').replace(/-/g,' ').toUpperCase(); let val=target[k]||(mode==='light'?defaultLightColors[k]:defaultDarkColors[k]); html+=`<div class="color-item"><label><i class="fas fa-palette"></i> ${name}</label><input type="color" data-key="${k}" value="${rgbToHex(val)}" class="color-picker-input"><input type="text" class="color-hex-text" data-key="${k}" value="${rgbToHex(val)}" style="font-size:0.7rem; padding:4px; border-radius:12px;"></div>`; }); html+=`</div>`; container.innerHTML=html; document.querySelectorAll('.color-picker-input').forEach(p=>p.addEventListener('input',e=>{ let key=e.target.dataset.key; let newColor=e.target.value; if(currentColorMode==='light') customLightColors[key]=newColor; else customDarkColors[key]=newColor; saveColorsToStorage(); let textField=document.querySelector(`.color-hex-text[data-key="${key}"]`); if(textField) textField.value=newColor; })); document.querySelectorAll('.color-hex-text').forEach(t=>t.addEventListener('change',e=>{ let val=e.target.value; if(!val.startsWith('#')) val='#'+val; if(/^#[0-9A-Fa-f]{6}$/.test(val)){ let key=t.dataset.key; if(currentColorMode==='light') customLightColors[key]=val; else customDarkColors[key]=val; saveColorsToStorage(); document.querySelector(`.color-picker-input[data-key="${key}"]`).value=val; } else alert('Invalid hex'); })); }
+    function initColorCustomizer(){ loadColorPrefs(); applyColorScheme(); buildColorPickerUI(); document.getElementById('colorCustomizerBtn').onclick=()=>document.getElementById('customizerPanel').classList.add('show'); document.getElementById('closeCustomizerBtn').onclick=()=>document.getElementById('customizerPanel').classList.remove('show'); document.querySelectorAll('#colorModeSwitch .mode-btn').forEach(btn=>btn.addEventListener('click',()=>{ document.querySelectorAll('#colorModeSwitch .mode-btn').forEach(b=>b.classList.remove('active')); btn.classList.add('active'); currentColorMode=btn.dataset.mode; buildColorPickerUI(); })); document.getElementById('resetColorsBtn').onclick=()=>{ if(currentColorMode==='light') customLightColors={...defaultLightColors}; else customDarkColors={...defaultDarkColors}; saveColorsToStorage(); buildColorPickerUI(); }; window.addEventListener('click',e=>{ if(e.target===document.getElementById('customizerPanel')) document.getElementById('customizerPanel').classList.remove('show'); }); }
+    const originalDarkToggle = document.getElementById('darkModeToggle');
+    if(originalDarkToggle){ const oldClick=originalDarkToggle.onclick; originalDarkToggle.onclick=()=>{ document.body.classList.toggle('dark'); applyColorScheme(); if(oldClick) oldClick(); }; }
+
+    function finalInit(){
+        load(); initColorCustomizer();
+        document.getElementById('addTransactionBtn').onclick=openAdd;
+        document.getElementById('closeModalBtn').onclick=()=>document.getElementById('transactionModal').style.display='none';
+        document.getElementById('cancelModalBtn').onclick=()=>document.getElementById('transactionModal').style.display='none';
+        document.getElementById('transactionForm').onsubmit=saveTransaction;
+        document.getElementById('applyFilterBtn').onclick=()=>renderAll();
+        document.getElementById('clearFilterBtn').onclick=()=>{ document.getElementById('filterDateFrom').value=""; document.getElementById('filterDateTo').value=""; document.getElementById('filterType').value=""; document.getElementById('filterCategory').value=""; document.getElementById('filterPaymentMode').value=""; document.getElementById('filterAccount').value=""; renderAll(); };
+        document.getElementById('exportCSVBtn').onclick=exportCSV;
+        document.getElementById('deleteAllBtn').onclick=deleteAllData;
+        document.getElementById('txnCategoryType').onchange=onCategoryTypeChange;
+        document.getElementById('txnCategory').onchange=onCategoryChange;
+        document.getElementById('txnCurrency').onchange=updateConvertedNPR;
+        document.getElementById('txnAmount').oninput=updateConvertedNPR;
+        ['rateAED','rateUSD','rateEUR','rateGBP','rateINR','rateOther'].forEach(id=>{ if(document.getElementById(id)) document.getElementById(id).oninput=()=>{ if(document.getElementById('txnAmount').value) updateConvertedNPR(); renderAll(); updateLedgerNprPreview(); renderLedgerTable(); }; });
+        document.getElementById('customTargetPercent').onchange=()=>renderAll();
+        window.onclick=e=>{ if(e.target===document.getElementById('transactionModal')) document.getElementById('transactionModal').style.display='none'; };
+        document.getElementById('addLedgerBtn').onclick=addLedgerEntry;
+        document.getElementById('ledgerDate').valueAsDate=new Date();
+        document.getElementById('ledgerCurrency').onchange=updateLedgerNprPreview;
+        document.getElementById('ledgerAmount').oninput=updateLedgerNprPreview;
+        updateLedgerNprPreview();
+    }
+    finalInit();
+</script>
+</body>
+</html>
